@@ -1817,7 +1817,7 @@ These were decided while reviewing the prototype and are part of the product.
 8. **Community tools:** join requests, invite links, and camp schedule submissions by camp moderators for staff approval.
 9. **Account:** signed-in devices list with sign-out, a "not available" page for removed content, age confirmation (18 or older) at sign-up, a simple invite link (no rewards or tracking), and an install prompt.
 10. **Admin sign-in is email and password. No MFA.**
-11. **Look and feel:** flat feed, dark announcement cards with a lime rule, hairline controls, frosted nav, header and sheets. The phone nav and Home header slide away on scroll down. See `docs/Design-System.md` section 5a.
+11. **Look and feel:** flat feed, dark announcement cards with a lime rule, hairline controls, frosted nav, header and sheets. The phone nav and Home header slide away on scroll down. See `docs/design/Design-System.md` section 5a.
 12. **Admin console:** the theme switch lives in Settings, Appearance, open to every role.
 
 ## Appendix C. Additions after prototype round 3 (25 November 2026)
