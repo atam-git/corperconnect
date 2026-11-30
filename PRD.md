@@ -2,8 +2,8 @@
 ## NYSC Social & Community Platform
 
 **Document status:** Consolidated product definition — draft for design and engineering  
-**Version:** 1.0  
-**Date:** 16 November 2026  
+**Version:** 2.0 (hiring and business accounts added)  
+**Date:** 16 November 2026, revised 30 November 2026  
 **Initial market:** Nigeria  
 **Product type:** Mobile-first social networking and community platform
 
@@ -18,6 +18,19 @@ This PRD consolidates decisions and recommendations from product discovery. It d
 - **To validate:** A dependency or unresolved detail that must be confirmed before implementation.
 
 The PRD is intended to be the product source of truth for subsequent screen-by-screen specifications, technical architecture and delivery planning. It does not assume access to NYSC systems, APIs or official data unless that access is independently confirmed.
+
+### Revision note, version 2.0 (30 November 2026)
+
+After the first approved prototype, the product owner and the business sponsor agreed a compromise that adds hiring. What changed:
+
+- There are now **two kinds of account: corper and business**. Only approved businesses post jobs. Corpers no longer post jobs.
+- Corpers **apply in the app** with one tap, using a hiring profile (degree, school, skills).
+- Businesses can also **search corpers who turned on "Open to work"** and invite them to apply.
+- **Chat exists only between a corper and a business.** The business starts it, after an application. There is still no other direct messaging and no group chat.
+- The main navigation becomes Home, Community, **Jobs**, Explore, Profile for corpers. Create becomes a floating button on Home.
+- Weight: social and hiring are equal pillars. Social still carries launch growth, because a talent pool needs users first.
+
+The full hiring rules are in sections 11a and 11b. Sections that were overruled by this revision are marked "(revised in 2.0)". The first approved version of this PRD is in git history (tag `demo-locked-2026-11-22` on the prototype).
 
 # 1. Executive Summary
 
@@ -37,12 +50,12 @@ The platform follows a member through the full NYSC journey:
 6. At completion of national service.
 7. After passing out, as an alumnus.
 
-The product has two equal pillars:
+The product has two equal pillars (revised in 2.0):
 
 1. **A social network for corpers:** photos and videos from camp, stories, discussions, questions, polls and communities.
-2. **An opportunity marketplace for corpers:** jobs and gigs, items for sale, accommodation and roommates, and events.
+2. **Jobs and hiring, with a practical marketplace:** approved businesses post jobs, corpers apply, and businesses can find corpers who are open to work. Alongside it sit items for sale, accommodation and roommates, and events.
 
-Users post whatever they need or want to share. Examples: a camp video, a roommate request, a job lead, an item for sale, a new community. Neither pillar is secondary. Onboarding, navigation, Explore and Create must show both from the first screen.
+Corpers post whatever they need or want to share: a camp video, a roommate request, an item for sale, a new community. **Jobs are posted by businesses, not by corpers.** Neither pillar is secondary. Onboarding, navigation and Explore must show both from the first screen.
 
 The product must feel native to the NYSC experience. It should not be a generic social network with an NYSC label, nor a generic classifieds site.
 
@@ -55,7 +68,7 @@ To become the digital home of the NYSC experience in Nigeria, connecting corps m
 The product combines two equal pillars, joined by NYSC communities:
 
 - **Social connection:** Share camp photos and videos, experiences, discussions and questions. Follow people and build relationships.
-- **Opportunities and marketplace:** Find and share jobs and gigs, accommodation and roommates, items for sale and events across Nigeria.
+- **Jobs and marketplace:** Find jobs and gigs from approved businesses and apply in the app. Businesses find corpers who are open to work. Find accommodation and roommates, items for sale and events across Nigeria.
 - **NYSC communities:** Connect with people from the same batch, camp, state, CDS activities and shared interests. Communities carry both social posts and opportunities.
 
 These experiences should reinforce one another rather than operate as unrelated products.
@@ -63,12 +76,12 @@ These experiences should reinforce one another rather than operate as unrelated 
 ## 1.4 Product principles
 
 1. **NYSC-first:** Product structure, terminology and journeys should reflect the actual NYSC lifecycle.
-2. **Two equal pillars:** Social participation and opportunities (jobs, marketplace, accommodation, events) carry equal weight in navigation, onboarding, Explore and Create. Neither is a side feature.
+2. **Two equal pillars:** Social participation and hiring (jobs, plus marketplace, accommodation and events) carry equal weight in navigation, onboarding and Explore. Neither is a side feature. Social drives early growth, because a talent pool needs members first.
 3. **Nationwide discovery:** Explore must expose users to relevant content and opportunities across Nigeria, not only their current state or batch.
 4. **Low-friction onboarding:** Users should be able to create an account before they have every NYSC detail.
 5. **Trust with clear limits:** Verification confirms membership, not the truthfulness of every post or the legitimacy of every transaction.
 6. **Member-led communities:** Corps members can run communities, with platform oversight and clear separation from NYSC authority.
-7. **No in-app messaging initially:** Keep interactions centred on posts, comments, community participation and permitted external contact.
+7. **Messaging only where it serves hiring:** Chat exists between a corper and a business, started by the business after an application. Everything else stays centred on posts, comments and community participation (revised in 2.0).
 8. **Continuity after service:** Passing out changes a member's status, not their right to retain their account and relationships.
 9. **MVP before sophistication:** Start with understandable rules and operational tools; improve using actual usage and moderation data.
 
@@ -80,7 +93,8 @@ These experiences should reinforce one another rather than operate as unrelated 
 - Make it easy to find and connect with people from the same batch, camp and state.
 - Encourage meaningful interaction through posts, discussions, comments, reactions and communities.
 - Help members discover useful information and people across Nigeria.
-- Support practical needs: finding and sharing jobs and gigs, accommodation and roommates, and buying or selling items.
+- Connect corps members with real jobs and gigs: approved businesses post, corpers apply, and businesses can find corpers by degree, school, skills and place.
+- Support practical needs: accommodation and roommates, and buying or selling items.
 - Make it easy to organise meetups, reunions and other events.
 - Preserve friendships, communities and memories beyond the service year.
 - Establish a trustworthy environment through membership verification, reporting and moderation.
@@ -89,8 +103,9 @@ These experiences should reinforce one another rather than operate as unrelated 
 
 The initial product is not intended to provide:
 
-- Applicant tracking, in-app applications, CV storage or recruiter tooling. Jobs are shared as listings with external contact (see section 11).
-- In-app direct messaging or group chat.
+- Heavy recruiting tools: interview scheduling, CV file storage, team accounts for businesses, bulk messaging, candidate scoring or exports. Applications carry a short profile and a note, with four simple statuses (see 11a).
+- Direct messaging between corpers, or group chat. Chat exists only between a corper and a business (see 11b).
+- Payments for hiring. Posting and searching are free at launch. Pricing is decided after real use.
 - In-app payments, escrow or transaction processing.
 - Complex ticketing and event-payment infrastructure.
 - A fully automated AI recommendation engine.
@@ -130,6 +145,15 @@ Instrument and monitor:
 - Repeat-offender rate.
 - Scam and impersonation reports.
 - Appeals and overturned moderation decisions.
+
+**Hiring**
+- Businesses signed up, approved, and posting.
+- Time from business sign-up to approval.
+- Jobs posted, jobs with at least one application, and applications per job.
+- Corpers with a complete hiring profile, and with "Open to work" on.
+- Talent searches, invitations sent, and invitation-to-application rate.
+- Applications shortlisted and marked hired. This is the number the business sponsor cares about.
+- Chats started and reply rate.
 
 **Retention**
 - 7-day and 30-day retention.
@@ -221,23 +245,49 @@ A moderator is not automatically an NYSC official.
 
 ## 3.7 Platform administrator or trust-and-safety reviewer
 
-An internal team member responsible for verification, reports, community governance, account actions and platform integrity.
+An internal team member responsible for verification, business approval, reports, community governance, account actions and platform integrity.
+
+## 3.8 Business (added in 2.0)
+
+A company, school, shop, studio or other organisation that wants to hire corps members or alumni for full-time, part-time, contract, internship or gig work.
+
+Needs:
+- Post a job in a few minutes and receive applicants with a short, comparable profile.
+- Find corpers by degree, school, skills and place, for example a chemical engineer in Lokoja.
+- Talk to promising applicants without sharing a personal phone number first.
+
+Fears and limits:
+- A business is a separate account with its own login. It is not part of the social network: no feed, no follows, no communities.
+- It must be approved by staff before it can post or search.
+- It sees limited details of corpers until they apply.
 
 # 4. Product Structure and Navigation
 
 ## 4.1 Main navigation
 
-The mobile application has five primary navigation items:
+**Corper** (revised in 2.0). The mobile application has five primary navigation items:
 
 | Navigation | Purpose |
 |---|---|
 | Home | Personalised social feed |
 | Community | Batch, camp, state and interest-based communities |
-| Create | Publish social content, listings and events |
+| Jobs | Jobs from approved businesses, "Open to work", hiring profile and applications |
 | Explore | Nationwide discovery and search |
 | Profile | Personal identity, activity and NYSC history |
 
-Notifications should be accessible from a notification icon in the main interface.
+**Create** is a floating button on Home (and a Create post entry in the desktop sidebar). It opens the Create sheet: photo or video, discussion, question, poll, item, accommodation and event.
+
+Notifications are an icon in the top bar of Home. **Messages** is an icon in the top bar of the Jobs screen, next to My applications. Both icons, and the Jobs tab, show an orange count of unread items.
+
+**Business.** A business has its own five items:
+
+| Navigation | Purpose |
+|---|---|
+| My jobs | The business's jobs, the free-job count, post a job |
+| Applicants | Everyone who applied, with statuses and Message |
+| Find talent | Search corpers who are open to work, invite to apply |
+| Chat | Conversations with applicants |
+| Business | Business profile, safety tips, sign out |
 
 ## 4.2 Information architecture
 
@@ -257,12 +307,17 @@ Notifications should be accessible from a notification icon in the main interfac
 - Members
 - Pinned announcements
 
-**Create**
+**Jobs** (corper)
+- Open to work switch and hiring profile
+- Jobs list with type filters
+- Job detail and Apply
+- My applications (statuses, withdraw)
+
+**Create** (floating button on Home)
 - Photo/video post
 - Discussion
 - Question
 - Poll
-- Share a job
 - Sell an item
 - Accommodation
 - Create an event
@@ -272,11 +327,17 @@ Notifications should be accessible from a notification icon in the main interfac
 - For You
 - Nationwide
 - Marketplace
-- Jobs
 - Accommodation
 - Events
 - Communities
 - Search and filters
+
+**Business**
+- My jobs and post a job
+- Applicants (all jobs) and per-job applicants
+- Find talent and invitations
+- Chat
+- Business profile
 
 **Profile**
 - Profile overview
@@ -319,6 +380,10 @@ Required basic profile fields:
 - Email and/or phone contact for account recovery and security.
 
 Users must accept the terms of service and privacy notice.
+
+### Business sign-up (added in 2.0)
+
+A business signs up from the welcome screen ("I'm hiring") with its own email and password, separate from any corper account. Required: business name, what it does, state, contact person, phone, work email, and a CAC number or website. It cannot post or search until staff approve it. Full rules are in section 11a.3.
 
 ## 5.4 NYSC information
 
@@ -376,6 +441,7 @@ Recommended policy:
 - Create member communities: verified members only.
 - Publish marketplace and accommodation listings: verified members only.
 - Create events as a corps-member organiser: verified members only.
+- Apply for jobs and turn on "Open to work": verified members and alumni only, with a complete hiring profile (see 11a).
 - Participate in restricted community spaces: verified members only.
 
 The product may allow additional read-only access to public community content before verification.
@@ -669,11 +735,12 @@ Two broad intentions:
 3. Question.
 4. Poll.
 
-**Opportunities and listings**
-5. Share a job.
-6. Sell an item.
-7. Accommodation.
-8. Create an event.
+**Listings and events** (revised in 2.0: corpers no longer share jobs)
+5. Sell an item.
+6. Accommodation.
+7. Create an event.
+
+Jobs are posted by approved businesses (see 11a.4).
 
 ## 8.3 Photo/video post
 
@@ -712,22 +779,9 @@ Supports:
 
 Ordinary members may create polls. Moderator elections must use a controlled process managed by the relevant community administrators, not an unrestricted ordinary poll.
 
-## 8.6a Share a job
+## 8.6a Share a job (replaced in 2.0)
 
-Suggested fields:
-- Job title.
-- Employer or company.
-- Type: full-time, part-time, contract, internship, gig.
-- Pay in Nigerian naira and pay period.
-- Description, including whether it fits around CDS and PPA hours.
-- Location (state and area).
-- Optional logo or photo.
-- Contact method (WhatsApp or phone, owner's choice).
-- Listing status: open, filled, closed.
-
-Rules:
-- Applicants are never asked to pay. Listings that charge to apply are removed.
-- Applications happen outside the app through the contact method. No CV storage or applicant tracking.
+Corpers can no longer share jobs. Approved businesses post jobs. See 11a.4 for the fields and rules, which keep everything this section used to require (pay shown, never ask applicants to pay) and add a closing date and in-app applications.
 
 ## 8.7 Sell an item
 
@@ -832,11 +886,9 @@ For structured listings:
 
 **Listings do not have comments.** This is an explicit product decision.
 
-## 9.5 No direct messaging initially
+## 9.5 Direct messaging (revised in 2.0)
 
-The application will not include direct messaging in the initial release.
-
-This may be reconsidered later based on actual usage. A future mutual-follow messaging rule is a possibility, not an approved launch requirement.
+There is no direct messaging between corpers and no group chat. The only chat is between a corper and a business, started by the business after an application (see 11b). Follow remains the only relationship between corpers, and businesses are outside the social graph.
 
 # 10. Explore and Nationwide Discovery
 
@@ -853,10 +905,11 @@ Recommended sections:
 - Trending.
 - Nationwide.
 - Marketplace.
-- Jobs.
 - Accommodation.
 - Events.
 - Communities.
+
+Jobs have their own navigation item and are no longer an Explore section (revised in 2.0).
 
 ## 10.3 Search coverage
 
@@ -864,10 +917,13 @@ Global search should cover:
 - People.
 - Posts.
 - Communities.
+- Jobs (from approved businesses).
 - Marketplace listings.
 - Accommodation.
 - Events.
 - Locations.
+
+Search by corpers' degree, school and skills is not part of member search. It is the business Find talent screen (11a.8).
 
 ## 10.4 Filters
 
@@ -897,9 +953,9 @@ Explore should support both personalised recommendations and intentional search.
 
 ## 11.1 Purpose
 
-Jobs, marketplace and accommodation form the opportunity pillar. They carry equal weight with the social pillar.
+Marketplace and accommodation sit beside jobs in the opportunity pillar. They carry equal weight with the social pillar.
 
-They allow corps members to offer and discover jobs and gigs, useful items and accommodation.
+They allow corps members to offer and discover useful items and accommodation. Jobs follow their own rules (11a).
 
 ## 11.2 Listing detail
 
@@ -929,18 +985,19 @@ For WhatsApp, open a conversation with a prefilled contextual message, for examp
 
 "Hello, I saw your [listing title] on the NYSC app. Is it still available?"
 
-For jobs: "Hello, I saw the [job title] role on the app. I'd like to apply. Is it still open?"
+This section applies to items and accommodation. Jobs do not use WhatsApp or phone contact: corpers apply in the app and the business may start a chat (11a, 11b) (revised in 2.0).
 
-No in-app messaging is required.
+No in-app messaging is required for items and accommodation.
 
 ## 11.4 Listing status
 
 The owner should be able to mark a listing:
-- Available (shown as Hiring for jobs).
+- Available.
 - Sold.
 - Rented.
-- Filled (jobs).
 - Closed or unavailable.
+
+Job statuses are in 11a.4.
 
 Listings may also have an expiry or renewal mechanism. Exact expiry duration should be configurable.
 
@@ -953,15 +1010,9 @@ Listings support:
 
 Listings do not support comments.
 
-## 11.6a Job safety
+## 11.6a Job safety (moved in 2.0)
 
-Display clear warnings encouraging users to:
-- Never pay a fee to get a job or interview.
-- Confirm the employer exists before sharing documents.
-- Be wary of pay that looks too good to be true.
-- Report listings that ask for money.
-
-Fake-job and pay-to-apply reports receive priority review, like accommodation scams.
+Job safety guidance is in 11a.10.
 
 ## 11.6 Accommodation safety
 
@@ -973,6 +1024,139 @@ Display clear warnings encouraging users to:
 - Report suspicious listings.
 
 Member verification is not a guarantee that the property or advertiser is legitimate.
+
+# 11a. Jobs and Hiring (added in 2.0)
+
+## 11a.1 Purpose
+
+Help corps members and alumni get work, and help businesses find them, without building a heavy recruiting tool. Everything is deliberately simple: one kind of business account, one kind of job post, one short application, four statuses, one chat.
+
+## 11a.2 Two kinds of account
+
+| | Corper | Business |
+|---|---|---|
+| Who | A prospective, serving or former corps member | A company, school, shop, studio or organisation |
+| Sign-up | Email, phone or Google, then NYSC details and verification | Email and password, then business details and staff approval |
+| Social network | Yes: feed, follows, communities, posts | No: no feed, follows, communities or posts |
+| Posts jobs | No | Yes, once approved |
+| Applies for jobs | Yes, once verified and with a hiring profile | No |
+| Searches corpers | No | Yes, once approved |
+| Chat | Replies to businesses | Starts chats with applicants |
+
+One person who is both a corper and runs a business uses two accounts, with two emails. Switching between roles in one login is not part of the first release.
+
+## 11a.3 Business sign-up and approval
+
+Fields: business name, what the business does (a sentence or two), state, contact person, phone, work email, and a CAC number or website. The phone and email are private and used by staff only.
+
+States:
+- **Pending:** submitted, waiting for staff. The business can sign in and sees a status screen. It cannot post, search or message.
+- **Approved:** can post jobs, search talent and chat with applicants.
+- **Rejected:** told why, by email and on the status screen. It may submit corrected details.
+- **Suspended:** open jobs close, nothing can be posted or sent, existing chats become read-only. The business is told why and can appeal.
+
+Staff check once: the registration number or website exists and matches the name, the email is a work address, the description does not ask people to pay, and the phone works. The target is a decision within two working days. A sign-up with no registration number, or with fee wording, is shown to staff with a warning.
+
+A business has one login. Team members are not part of the first release.
+
+## 11a.4 Posting a job
+
+Fields: title, type (full-time, part-time, contract, internship, gig), **pay and pay period (required)**, state, area or town, **closing date (required, at most 60 days away)**, and a description of at least 20 characters. The business name and badge come from the business profile.
+
+Rules:
+- Only approved businesses can post.
+- **Three open jobs are free** per business. A fourth needs one to be closed or filled. Pricing beyond that is decided after real use.
+- A job goes live at once. Posts and edits run the scam-phrase check ("registration fee", "pay to apply", "send deposit first"). Blocked phrases stop the post with an explanation. Flagged phrases publish for staff review.
+- Applicants are never asked to pay. A confirmed pay-to-apply scam suspends the business and removes its jobs (one strike).
+- A job with 3 or more reports from different members is hidden until staff review it.
+- A job closes by itself on its closing date. The business can also close it, mark it filled, or reopen it while the closing date is in the future and the free-job limit allows.
+
+Job statuses: **Open, Filled, Closed, Expired**, and Hidden while under review.
+
+## 11a.5 Applying
+
+A corper can apply when:
+- they are verified (serving, awaiting deployment, or alumni),
+- their hiring profile is complete (11a.6),
+- the job is open and its closing date has not passed, and
+- they have not applied already.
+
+The first time, tapping Apply opens the hiring profile form, then returns to the application. The application sends the profile and an optional note of up to 300 characters.
+
+What the business sees: full name, photo, degree, school, skills, state, batch, service status, the verified badge, the note, and when they applied. It never sees phone number or email.
+
+Limits: ten applications per corper per day. A corper can withdraw while the status is New or Shortlisted, and can apply again later while the job is open.
+
+## 11a.6 Hiring profile
+
+A hiring profile is separate from the social profile and has its own form.
+
+Fields: **degree or course** (required), **school** (required), **skills** (one to eight, required), availability (available now, after my service year, weekends only), town or city (optional) and an **Open to work** switch.
+
+The profile is needed to apply and to turn on Open to work. Nothing in it is required to use the social side. It never includes a CV file. Phone and email are never shown to businesses.
+
+## 11a.7 Application statuses
+
+| Status | Meaning | Set by |
+|---|---|---|
+| New | Just received | System |
+| Shortlisted | The business is interested | Business |
+| Not selected | The business is not taking it further | Business |
+| Hired | The business hired this corper | Business |
+| Withdrawn | The corper withdrew | Corper |
+
+The corper sees the status and is notified when it changes. Not selected and Hired are final. A business can move New to Shortlisted, Not selected or Hired, and Shortlisted to Not selected or Hired.
+
+## 11a.8 Finding talent
+
+Only approved businesses can search. Only corpers who are verified, have a complete hiring profile and have **Open to work** on appear.
+
+Filters: degree or course, school, skill, and place (state or town). Results show limited details: first name and last initial, photo, degree, school, skills, state, town, batch and service status. The full name appears after the corper applies to one of the business's jobs.
+
+Rules:
+- A business cannot see phone, email, or whether a corper is on other platforms.
+- There is no export and no bulk action.
+- Turning Open to work off removes the corper from search at once.
+- A corper who blocks a business never appears to it.
+- Searches are rate limited, and each result view is not recorded against the corper.
+
+## 11a.9 Invitations
+
+A business can **invite** a corper in search results to apply to one of its open jobs. The corper is notified, sees the job marked "Invited", and can apply or ignore it. An invitation does not open a chat: chat needs an application. A business can send up to 20 invitations a day and cannot invite the same corper to the same job twice.
+
+## 11a.10 Job safety
+
+Show clear warnings to corpers:
+- Never pay a fee to get a job or interview.
+- Businesses are checked once, but still be careful, and confirm the business exists before sharing documents.
+- Be wary of pay that looks too good to be true.
+- Report anything that asks for money.
+
+Fake-job and pay-to-apply reports receive priority review. A business that was approved is not guaranteed to be honest, and the platform says so.
+
+# 11b. Chat between Corpers and Businesses (added in 2.0)
+
+## 11b.1 Rules
+
+- Chat exists **only between a corper and a business**, about one job.
+- The **business starts it**, from an applicant, and only while the application is New, Shortlisted or Hired. The corper can reply but cannot start a chat.
+- Text only, up to 1,000 characters a message. No files, voice or video at launch. Links show the existing link warning.
+- A chat becomes read-only when the application is Not selected or Withdrawn, or when either side is suspended or blocked.
+
+## 11b.2 Safety
+
+- Either side can **block** the other or **report** the chat. Blocking ends the chat.
+- Staff can read a chat **only after it is reported**, and each read is recorded in the audit log.
+- Rate limits stop floods: a business can start a limited number of new chats a day, and messages per minute are capped.
+- A business that harasses an applicant can be suspended like any other account.
+
+## 11b.3 Retention
+
+Messages are deleted 90 days after the last message in the chat. A reported chat is kept until the case closes. Deleting an account removes that person's messages from the chat, as the export and deletion rules require.
+
+## 11b.4 What it is not
+
+No typing indicators or read receipts, no group chat, no chat between corpers, no chat before an application. The product can revisit these after real use.
 
 # 12. Events
 
@@ -1040,6 +1224,10 @@ Notifications bring users back to relevant activity without overwhelming them.
 - State-level announcement.
 - Relevant CDS update, where supported.
 
+**Hiring** (added in 2.0)
+- Corper: application status changed, invited to apply, new message from a business, a saved job closing soon.
+- Business: new application, new message from an applicant, business approved, rejected or suspended, a job is closing soon or has closed.
+
 **Listings and events**
 - Listing interest, if implemented.
 - Listing expiry or renewal reminder.
@@ -1088,6 +1276,9 @@ Users can report:
 - Comments.
 - Communities.
 - Community moderators.
+- Businesses.
+- Jobs.
+- Chats (reporting a chat lets staff read it).
 - Marketplace listings.
 - Accommodation listings.
 - Events.
@@ -1168,17 +1359,16 @@ The platform should not claim to guarantee transactions or verify property owner
 
 Keep protection light. Add heavier controls only if abuse data shows a need.
 
-1. **Required fields.** Jobs need employer, pay and location. Rentals list rent and one-off fees separately.
+1. **Required fields.** Jobs need pay, location and a closing date, and come from an approved business. Rentals list rent and one-off fees separately.
 2. **Safety reminder** on every job, item and accommodation listing.
 3. **Easy reporting** with a "asks for money" reason. Scam reports are reviewed first.
 4. **Keyword check at publish.** Flag or block listings with phrases such as "registration fee", "pay to apply" or "send deposit first".
-5. **New-account limit.** New accounts may keep 1–2 active listings until they have a clean record.
-6. **One strike.** A confirmed pay-to-apply scam removes the listing and suspends the account.
-7. **Auto-hide on reports.** A listing with 3 or more reports is hidden until a person reviews it.
+5. **New-account limit.** New corper accounts may keep 1–2 active item or accommodation listings until they have a clean record. A business can have three open jobs.
+6. **One strike.** A confirmed pay-to-apply scam removes the listing and suspends the account (for a business, the account and all its jobs).
+7. **Auto-hide on reports.** A listing or job with 3 or more reports is hidden until a person reviews it.
+8. **Business approval (added in 2.0).** Staff check every business once (registration, website, email, phone) before it can post. This replaces the earlier plan to let any verified corper post jobs.
 
-Not at launch: business accounts, CAC or company checks, scam-score models.
-
-Who may post jobs: all verified corps members. Business or employer accounts are a possible later upgrade.
+Not at launch: scam-score models, automatic CAC lookups.
 
 ## 14.8 Appeals
 
@@ -1235,6 +1425,10 @@ Suggested milestones:
 
 Verified milestones must be distinguishable from optional personal milestones added by the user.
 
+## 15.3a Hiring profile (added in 2.0)
+
+A separate form with degree or course, school, skills, availability, town or city and the Open to work switch (see 11a.6). It is visible to businesses only as described in 11a.5 and 11a.8, and never as a public web page. It is not part of the public profile that other corpers see.
+
 ## 15.4 Other people's profiles
 
 A public profile may show:
@@ -1260,6 +1454,8 @@ Users should control visibility of:
 
 Precise location and PPA details must not be public by default.
 
+**Hiring profile (2.0).** Businesses see a corper's hiring profile only when the corper applies, or when the corper turns on Open to work (then in limited form). The corper can turn it off at any time. There is no public hiring page. Phone and email are never shared.
+
 ## 16.2 Account controls
 
 Users should be able to:
@@ -1272,6 +1468,9 @@ Users should be able to:
 - Request or download personal data, subject to applicable requirements.
 
 ## 16.3 Data minimisation
+
+Hiring adds personal data: degree, school, skills, applications and chat messages. Collect only what 11a and 11b list, delete chat messages after 90 days, and include hiring data in data export and account deletion.
+
 
 Collect only information necessary to provide the service, verify membership, protect the platform or meet applicable obligations.
 
@@ -1337,11 +1536,12 @@ A separate web-based administration dashboard is required for internal platform 
 |---|---|
 | Overview | Membership, activity, reports and operational metrics |
 | Verification | Pending, approved and rejected applications |
+| Businesses | Business sign-ups: approve, reject, suspend, reinstate, with a reason (added in 2.0) |
 | Members | Accounts, restrictions, suspensions and appeals |
 | Communities | Official and member-created communities |
 | Moderation | Reports involving users, posts, listings and moderators |
 | Announcements | Platform and authorised community notices |
-| Marketplace | Suspicious or reported listings |
+| Marketplace | Suspicious or reported listings, items, accommodation and jobs |
 | Events | Reported events and administrative actions |
 | Analytics | Engagement, retention and usage trends |
 | Camp schedules | Daily camp schedule items shown on members' Home during camp |
@@ -1497,13 +1697,20 @@ Because users may rely on mobile data:
 - Listing safety and review workflows.
 
 ## Phase 4 — Opportunities and utility
-- Job listings.
 - Marketplace listings.
 - Accommodation listings.
 - External WhatsApp and phone contact.
 - Listing saves, likes and sharing.
 - Listing status management.
 - Events and event updates.
+
+## Phase 4a — Hiring (added in 2.0)
+- Business accounts and staff approval.
+- Jobs posted by approved businesses, with closing dates and the free-job limit.
+- Hiring profile, Open to work, applications and statuses.
+- Talent search and invitations.
+- Chat between businesses and applicants.
+- Reporting, blocking and the audit trail for businesses and chats.
 
 ## Phase 5 — Engagement and lifecycle enhancements
 - Notification centre.
@@ -1541,13 +1748,13 @@ Some work can run in parallel, but dependencies must be respected. For example, 
 | CRT-01 | Users can create photo/video posts | Must |
 | CRT-02 | Users can create discussions, questions and polls | Must |
 | CRT-03 | Verified users can create marketplace listings | Must |
-| CRT-06 | Verified users can share job listings | Must |
+| CRT-06 | Approved businesses can post jobs (corpers cannot) (revised in 2.0) | Must |
 | CRT-04 | Verified users can create accommodation listings | Must |
 | CRT-05 | Verified users can create events | Should |
 | LST-01 | Listings support likes, repost/share and saves | Must |
 | LST-02 | Listings do not support comments | Must |
 | LST-03 | Listing owners can update listing status | Must |
-| LST-04 | Listings can link to external WhatsApp or phone contact | Must |
+| LST-04 | Item and accommodation listings can link to external WhatsApp or phone contact (revised in 2.0) | Must |
 | EXP-01 | Explore supports nationwide discovery | Must |
 | EXP-02 | Search covers people, posts, communities and listings | Must |
 | EXP-03 | Explore supports relevant state, LGA, batch and category filters | Should |
@@ -1566,13 +1773,32 @@ Some work can run in parallel, but dependencies must be respected. For example, 
 | ADM-01 | Admin dashboard supports member and verification management | Must |
 | ADM-02 | Admin dashboard supports community and moderation management | Must |
 | ADM-03 | Privileged administrative actions are auditable | Must |
+| ADM-04 | Admins can approve, reject, suspend and reinstate businesses with a reason | Must |
+| HIR-01 | A business can sign up with its own account and is pending until approved | Must |
+| HIR-02 | Only approved businesses can post jobs, search talent and start chats | Must |
+| HIR-03 | A job needs pay, a closing date and a description, and closes by itself on its closing date | Must |
+| HIR-04 | A business has three open jobs free, and a fourth is refused until one is closed | Must |
+| HIR-05 | Job posts and edits run the scam-phrase check | Must |
+| HIR-06 | A corper has a hiring profile (degree, school, skills, availability, Open to work) | Must |
+| HIR-07 | A verified corper with a complete hiring profile can apply with one tap and an optional note | Must |
+| HIR-08 | Applications have the statuses New, Shortlisted, Not selected, Hired and Withdrawn, and the corper is told when they change | Must |
+| HIR-09 | A corper can withdraw an application while it is New or Shortlisted | Must |
+| HIR-10 | A business can search corpers who are Open to work by degree, school, skill and place, and sees limited details | Must |
+| HIR-11 | A business can invite a corper to a job, limited to 20 a day | Should |
+| HIR-12 | A business starts a chat with an applicant, and a corper can reply but not start one | Must |
+| HIR-13 | Chat is text only, deletable after 90 days, and supports block and report | Must |
+| HIR-14 | Staff can read a chat only after it is reported, and the read is audited | Must |
+| HIR-15 | Phone and email of corpers are never shown to businesses | Must |
+| HIR-16 | A confirmed pay-to-apply scam suspends the business and removes its jobs | Must |
+| HIR-17 | Corpers can limit what businesses see by turning Open to work off at any time | Must |
+| HIR-18 | Hiring data is included in data export and account deletion | Must |
 
 # 23. Explicit Product Decisions
 
 The following decisions were established during product discovery and form the current baseline:
 
-1. The product is an NYSC social network and opportunity marketplace with two equal pillars. Opportunities include jobs and gigs, items, accommodation and events. It has no applicant tracking or in-app hiring.
-2. The main navigation consists of Home, Community, Create, Explore and Profile.
+1. The product is an NYSC social network and a hiring platform with two equal pillars (revised in 2.0). Jobs are posted by approved businesses. Corpers apply in the app. There is no interview scheduling, CV file storage or team accounts.
+2. The corper navigation consists of Home, Community, Jobs, Explore and Profile. Create is a floating button on Home. A business has its own navigation (revised in 2.0).
 3. Home is personalised and gives meaningful priority to followed accounts.
 4. Explore is nationwide and is not limited to the user's state or batch.
 5. Official batch, camp and state communities are platform-created and protected.
@@ -1581,20 +1807,33 @@ The following decisions were established during product discovery and form the c
 8. Community moderators are not automatically NYSC officials.
 9. Being a platoon leader does not automatically grant moderator privileges.
 10. Moderator appointments are approved by the platform, with member recommendations or voting potentially introduced later.
-11. Create supports photo/video posts, discussions, questions, polls, job listings, item listings, accommodation and events.
+11. Create supports photo/video posts, discussions, questions, polls, item listings, accommodation and events. Corpers do not post jobs (revised in 2.0).
 12. Structured listings are distinct from ordinary social posts that happen to mention an item or apartment.
 13. Listings can surface in multiple app locations without duplicating the underlying record.
 14. Social posts support comments; marketplace and accommodation listings do not.
 15. Follow is the only social relationship action initially. Mutual follow is derived from reciprocal follows.
 16. There is no separate Connect button or connection request.
-17. There is no in-app direct messaging initially.
-18. Marketplace and accommodation contacts use external WhatsApp or phone options selected by the listing owner.
+17. The only in-app messaging is chat between a corper and a business, started by the business after an application (revised in 2.0). There is no other direct messaging and no group chat.
+18. Item and accommodation contacts use external WhatsApp or phone options selected by the listing owner. Jobs use in-app applications and chat (revised in 2.0).
 19. Phone numbers are not exposed automatically.
 20. Passing out does not delete or terminate an account; the member transitions to alumni status.
 21. A redeployed member updates their existing account rather than creating a new one.
 22. PPA and sensitive location details are private by default.
 23. Verification confirms membership, not the truth of every claim or the legitimacy of every listing.
 24. The platform team retains oversight of official communities, verification, serious moderation and moderator appointments.
+25. There are two account types, corper and business, with separate logins. A person who is both uses two accounts.
+26. Businesses are outside the social network: no feed, follows, communities or posts.
+27. Staff approve every business once before it can post, search or chat. Rejected businesses can resubmit.
+28. Each business has three open jobs free. Payments and pricing are not part of the first release.
+29. A job needs pay and a closing date, and closes by itself.
+30. The hiring profile (degree or course, school, skills, availability, town, Open to work) is required only to apply or to appear in search. It is never public and never includes a CV file.
+31. Businesses can search only corpers who are Open to work, see limited details, and can invite them to apply.
+32. Applications carry a short note and one of five statuses. The corper sees them.
+33. Chat is text only, between a corper and a business, started by the business after an application, kept 90 days after the last message, with block and report.
+34. Staff read a chat only after it is reported, and the read is audited.
+35. Existing sample jobs shared by corpers are not migrated. The app has not launched, so there is no real data to convert.
+36. Hiring and social are built in that order: hiring features before the admin app resumes. The admin app gains a Businesses screen.
+37. Talentng is a separate product. It may be linked later, but it is not part of this release.
 
 # 24. Recommendations and Items to Validate
 
@@ -1652,6 +1891,15 @@ Access is decided by verification state, not by service status.
 - Confirm whether listing owners can receive an in-app indication of interest without introducing messaging.
 - Define external contact privacy and abuse safeguards.
 
+## 24.5a Hiring (added in 2.0)
+- Pricing after the free three open jobs (more jobs, featured jobs, paid talent search). Decide after real use.
+- Whether staff can verify a CAC number automatically, or only by hand.
+- Legal review of storing education and skills data, chat retention (90 days), and staff access to reported chats.
+- Whether a corper may hide from named businesses, beyond blocking.
+- How a hire is recorded for the "corpers hired" measure: business marks Hired, and the corper is asked to confirm.
+- Whether Talentng should be linked later, and how a shared login would work.
+- Whether businesses may have team members.
+
 ## 24.6 Notifications
 - Finalise which events trigger push notifications.
 - Define quiet-hour defaults.
@@ -1662,6 +1910,7 @@ Access is decided by verification state, not by service status.
 - Decide whether event location pins and external registration links are sufficient for MVP.
 
 ## 24.8 Legal, privacy and operations
+- Business terms (posting rules, suspension, no fees to applicants) and an employer-facing privacy notice (added in 2.0).
 - Review applicable Nigerian data protection and consumer-protection requirements.
 - Prepare terms of service, privacy notice, community guidelines and marketplace safety guidance.
 - Define moderation staffing, escalation coverage and response targets.

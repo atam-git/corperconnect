@@ -14,7 +14,7 @@
   window.icon=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;
   document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon,+el.dataset.size||20);});
 
-  const links=[['landing.html#how','How it works'],['landing.html#trust','Safety'],['landing.html#faq','FAQ'],['info.html#about','About'],['info.html#help','Help']];
+  const links=[['landing.html#how','How it works'],['landing.html#business','For businesses'],['landing.html#trust','Safety'],['landing.html#faq','FAQ'],['info.html#about','About'],['info.html#help','Help']];
   const hdr=document.getElementById('site-header');
   if(hdr){
     hdr.className='site-hd';
@@ -35,8 +35,8 @@
   if(ft){
     ft.className='site-ft';
     ft.innerHTML=`<div class="wrap"><div class="ft-grid">
-      <div><a class="logo" href="landing.html" style="padding:0"><b>C</b>Corpers Connect</a><p class="muted" style="margin:12px 0 0;font-size:14px;max-width:300px">A social network and opportunity marketplace for NYSC corps members.</p></div>
-      <div><h4>Product</h4><a href="index.html">Open the app</a><a href="landing.html#how">How it works</a><a href="landing.html#trust">Safety</a><a href="landing.html#install">Install on your phone</a></div>
+      <div><a class="logo" href="landing.html" style="padding:0"><b>C</b>Corpers Connect</a><p class="muted" style="margin:12px 0 0;font-size:14px;max-width:300px">A community and jobs platform for NYSC corps members. Connect, share and get hired.</p></div>
+      <div><h4>Product</h4><a href="index.html">Open the app</a><a href="landing.html#how">How it works</a><a href="landing.html#business">For businesses</a><a href="landing.html#trust">Safety</a><a href="landing.html#install">Install on your phone</a></div>
       <div><h4>Help</h4><a href="info.html#help">Help centre</a><a href="info.html#contact">Contact support</a><a href="info.html#safety">Safety tips</a><a href="info.html#guidelines">Community guidelines</a></div>
       <div><h4>Company</h4><a href="info.html#about">About</a><a href="info.html#terms">Terms of Service</a><a href="info.html#privacy">Privacy Notice</a></div></div>
       <div class="legal-line">Corpers Connect is independent. It is not affiliated with, endorsed by or run by the National Youth Service Corps (NYSC). Verified members are not NYSC officials. This site is a prototype and uses sample content.</div></div>`;

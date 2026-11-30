@@ -346,5 +346,34 @@ A.editAdminRoles=d=>{const a=ADMINS.find(x=>x.id===d.id);if(a.id===S.persona)ret
 A.saveAdminRoles=d=>{const a=ADMINS.find(x=>x.id===d.id),roles=[...document.querySelectorAll('.rolechk:checked')].map(x=>x.value);if(!roles.length)return toast('An admin needs at least one role',true);const supers=ADMINS.filter(x=>x.status==='ACTIVE'&&x.roles.includes('SUPER_ADMIN'));if(a.roles.includes('SUPER_ADMIN')&&!roles.includes('SUPER_ADMIN')&&supers.length<=1)return toast('There must always be one active super admin',true);a.roles=roles;audit('ADMIN_ROLES_CHANGED',a.name+': '+roles.join(', '),'');closeModal();toast('Roles updated');};
 A.deactAdmin=d=>{const a=ADMINS.find(x=>x.id===d.id);if(a.id===S.persona)return toast('ADMIN_SELF_ACTION_FORBIDDEN · you can’t deactivate yourself',true);const supers=ADMINS.filter(x=>x.status==='ACTIVE'&&x.roles.includes('SUPER_ADMIN'));if(a.roles.includes('SUPER_ADMIN')&&supers.length<=1)return toast('There must always be one active super admin',true);a.status='DEACTIVATED';audit('ADMIN_DEACTIVATED',a.name,'');render();toast(a.name+' deactivated. Sessions revoked.');};
 
+// ================= Businesses =================
+// Only approved businesses can post jobs. Staff check each one once: registration, website, phone, and whether it looks like a scam.
+V.businesses=()=>{
+  const tab=cur('biz','PENDING'),q=gq('biz');
+  const list=BIZREQ.filter(b=>b.status===tab&&(!q||b.name.toLowerCase().includes(q)||b.state.toLowerCase().includes(q)));
+  const n=s=>BIZREQ.filter(b=>b.status===s).length;
+  return pageHd('Businesses','Check every business once before it can post jobs. Target: decide within 2 working days.')+
+   chipRow('biz',[['PENDING','Waiting',n('PENDING')],['APPROVED','Approved',n('APPROVED')],['REJECTED','Rejected',n('REJECTED')],['SUSPENDED','Suspended',n('SUSPENDED')]],'PENDING')+
+   searchBox('biz','Search business or state')+
+   table(['Business','State','Registration','Submitted','Open jobs','Status'],list.map(b=>`<tr class="click" data-a="openBiz" data-id="${b.id}"><td><div class="row">${av(b.name,COL[b.id.length%9])}<span><b>${esc(b.name)}</b><br><span class="muted">${esc(b.person)}</span></span></div></td><td>${esc(b.state)}</td><td class="mono">${esc(b.reg)}</td><td>${esc(b.when)}</td><td>${b.jobs}</td><td>${tag(b.status)}</td></tr>`),'No businesses here.');
+};
+A.openBiz=d=>openDrawer('biz',d.id);
+D.biz=id=>{const b=BIZREQ.find(x=>x.id===id),rev=S.reveal['b'+b.id];
+  const warn=/fee|pay|registration/i.test(b.about)||b.reg==='Not given';
+  return {title:b.name,body:`<div class="row" style="margin-bottom:14px">${av(b.name,COL[b.id.length%9],56)}<div class="grow"><b style="font-size:17px">${esc(b.name)}</b><br><span class="muted">${esc(b.state)} · submitted ${esc(b.when)}</span></div>${tag(b.status)}</div>
+  ${warn?`<div class="card" style="border:1px solid var(--orange);margin-bottom:14px">${I('flag',14)} <b>Looks risky.</b> No registration number, or the description asks people to pay. Check carefully before approving.</div>`:''}
+  <div class="card"><div class="lbl">What they do</div><div class="soft" style="margin-top:4px">${esc(b.about)}</div></div>
+  <div class="two" style="margin-top:14px"><div class="card"><div class="lbl">Registration</div><div class="mono" style="margin-top:4px">${esc(b.reg)}</div></div><div class="card"><div class="lbl">Website</div><div class="soft" style="margin-top:4px">${b.web?esc(b.web):'None'}</div></div></div>
+  <div class="card" style="margin-top:14px"><div class="lbl">Contact (sensitive)</div>${can('SENSITIVE_DATA_VIEW')?`<div class="mono" style="margin-top:6px">${esc(b.person)}<br>${rev?esc(b.email)+'<br>'+esc(b.phone):'•••@•••<br>•••• ••• ••••'}</div><button class="btn sm dark" style="margin-top:8px" data-a="reveal" data-k="b${b.id}">${I('eye',13)}${rev?'Hide':'Reveal (audited)'}</button>`:`<div class="hint" style="margin-top:6px">${I('lock',12)} Needs SENSITIVE_DATA_VIEW</div>`}</div>
+  <div class="sec">What to check</div>
+  <div class="list-i"><span class="grow">The registration number matches the name on the CAC or business names register.</span></div>
+  <div class="list-i"><span class="grow">The website exists and shows the same business. The email is a work address, not a free mailbox.</span></div>
+  <div class="list-i"><span class="grow">The description does not ask people to pay. One strike for a fee-to-apply scam.</span></div>
+  <div class="sec">Decision</div><div class="row wrap">${b.status==='PENDING'?`${abtn('BUSINESSES_REVIEW','Approve','lime','bizDecide',`data-id="${b.id}" data-v="APPROVED"`)}${abtn('BUSINESSES_REVIEW','Reject','danger','bizDecide',`data-id="${b.id}" data-v="REJECTED"`)}`:b.status==='APPROVED'?abtn('BUSINESSES_REVIEW','Suspend','warn','bizDecide',`data-id="${b.id}" data-v="SUSPENDED"`):abtn('BUSINESSES_REVIEW','Approve now','lime','bizDecide',`data-id="${b.id}" data-v="APPROVED"`)}</div>`};};
+A.bizDecide=d=>{if(!can('BUSINESSES_REVIEW'))return deny('BUSINESSES_REVIEW');const b=BIZREQ.find(x=>x.id===d.id),v=d.v;
+  const opts=v==='APPROVED'?BIZ_APPROVE:v==='REJECTED'?BIZ_REJECT:BIZ_SUSPEND;
+  openModal({title:(v==='APPROVED'?'Approve ':v==='REJECTED'?'Reject ':'Suspend ')+b.name,sub:v==='APPROVED'?'The business can post jobs and find talent. It is told by email.':v==='REJECTED'?'The business is told why and can sign up again with better details.':'Its open jobs close and it cannot post. It is told why.',body:field('Reason','m-reason',{opts})+field('Note for the record','m-note',{area:true,ph:'Optional. Visible to admins only.'}),ok:'confirmBiz',data:`data-id="${b.id}" data-v="${v}"`,okLabel:v==='APPROVED'?'Approve':v==='REJECTED'?'Reject':'Suspend',cls:v==='APPROVED'?'lime':'danger'});};
+A.confirmBiz=d=>{const b=BIZREQ.find(x=>x.id===d.id),v=d.v,reason=val('m-reason');b.status=v;b.when='Just now';audit('BUSINESS_'+v,b.name,reason);S.drawer=null;closeModal();toast(b.name+': '+v.toLowerCase());};
+
 // ---------- Boot ----------
 route();

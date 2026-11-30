@@ -41,7 +41,9 @@ a{color:var(--accent-text)}
 .nav.dxo{display:none}
 .nav .dx{display:none}
 .nav .sep{height:1px;background:var(--line);margin:6px 10px;flex:none}
+#app .fab{position:absolute;right:16px;bottom:92px;width:56px;height:56px;border-radius:28px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px var(--shadow);z-index:6}
 @media (min-width:640px){
+  #app .fab{display:none}
   #app{--col:640px;--shift:0px;--navw:56px;--rail:300px;background:var(--bg-deep)}
   #stage{padding:0;height:100%}
   #app #view{inset:0 auto 0 calc(50% - var(--col)/2 - var(--shift));margin:0;width:var(--col);background:var(--bg);border-left:1px solid var(--frame);border-right:1px solid var(--frame)}
@@ -82,6 +84,7 @@ a{color:var(--accent-text)}
   #app .nav{align-items:stretch;padding:12px;gap:6px;border-radius:30px}
   #app .nav button{width:100%;height:50px;border-radius:25px;justify-content:flex-start;padding:0 16px;gap:14px}
   #app .nav .lb{display:inline;font-weight:600;font-size:15px}
+  #app .nav .bdg{top:50%;right:14px;transform:translateY(-50%)}
   #app .nav .dx{display:flex}
   #app .nav .sep.dx{display:block}
   #app .nav{top:50%;transform:translateY(-50%);max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:none}
@@ -120,6 +123,9 @@ a{color:var(--accent-text)}
 .ib{width:44px;height:44px;border-radius:15px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
 .ib.lime{background:#C8F169;color:var(--ink)}
 .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:5px;background:#FF8A3D}
+.nav button{position:relative}
+.nav .bdg{top:3px;right:calc(50% - 24px)}
+.bdg{position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FF8A3D;color:#0F1211;font:700 11px/18px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}
 .card{background:var(--surface);border-radius:24px;padding:14px;display:block}
 .pad{padding:0 12px}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -641,7 +647,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const isVid=x=>/\.(mp4|webm)$/i.test(x);
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
 const short=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,'')+'k':String(n);
-const user=id=>id==='me'?S.me:USERS[id];
+const user=id=>id==='me'?S.me:USERS[id]||(typeof BIZ!=='undefined'?BIZ[id]:undefined);
 const first=u=>u.name.split(' ')[0];
 const shortBatch=b=>b?b.replace(' 20',' ’'):'';
 const initials=n=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
@@ -731,12 +737,16 @@ function statusTag(u){
 function tb(title,{back=true,right='',close=false}={}){
   return `<div class="topbar">${back?`<button class="ib" data-a="back" aria-label="${close?'Close':'Back'}">${I(close?'x':'back')}</button>`:''}<h1>${title}</h1>${right}</div>`;
 }
+const BIZ_ROOTS=['bjobs','bapplicants','btalent','binbox','bprofile'];
+const badge=n=>n>0?`<span class="bdg" aria-hidden="true">${n>9?'9+':n}</span>`:'';
+const unreadNotifs=()=>NOTIF.filter(n=>!n.read).length;
+function fab(){return '<button class="fab" data-a="create" aria-label="Create a post">'+I('plus',26,'stroke-width="2.6"')+'</button>';}
 function nav(active){
-  const b=(t,ic,l)=>`<button class="${active===t?'on':''}" data-a="tab" data-t="${t}" aria-label="${l}" ${active===t?'aria-current="page"':''}>${I(ic,active===t?22:24)}<span class="lb">${l}</span></button>`;
-  return `<nav class="nav" aria-label="Main">${b('home','home','Home')}${b('community','users','Community')}<button class="create" data-a="create" aria-label="Create">${I('plus',24,'stroke-width="2.6"')}<span class="lb">Create</span></button>${b('explore','compass','Explore')}${b('profile','user','Profile')}
+  const b=(t,ic,l,n=0)=>`<button class="${active===t?'on':''}" data-a="tab" data-t="${t}" aria-label="${l}${n?', '+n+' unread message'+(n===1?'':'s'):''}" ${active===t?'aria-current="page"':''}>${I(ic,active===t?22:24)}${badge(n)}<span class="lb">${l}</span></button>`;
+  return `<nav class="nav" aria-label="Main">${b('home','home','Home')}${b('community','users','Community')}${b('jobs','briefcase','Jobs',typeof unreadChats==='function'?unreadChats():0)}${b('explore','compass','Explore')}${b('profile','user','Profile')}
     <span class="sep dx" aria-hidden="true"></span>
-    <button class="dx" data-a="go" data-s="notifications" aria-label="Notifications"><span style="position:relative;display:flex">${I('bell',24)}${NOTIF.some(n=>!n.read)?'<span class="dot" style="top:-3px;right:-3px"></span>':''}</span><span class="lb">Notifications</span></button>
-    <button class="dx" data-a="navExplore" data-v="Jobs" aria-label="Jobs">${I('briefcase',24)}<span class="lb">Jobs</span></button>
+    <button class="dx" data-a="go" data-s="notifications" aria-label="Notifications"><span style="position:relative;display:flex">${I('bell',24)}${badge(unreadNotifs()).replace('class="bdg"','class="bdg" style="top:-8px;right:-12px"')}</span><span class="lb">Notifications</span></button>
+    <button class="dx" data-a="create" aria-label="Create post">${I('plus',24)}<span class="lb">Create post</span></button>
     <button class="dx" data-a="navExplore" data-v="Marketplace" aria-label="Marketplace">${I('bag',24)}<span class="lb">Marketplace</span></button>
     <button class="dx" data-a="navExplore" data-v="Accommodation" aria-label="Rooms">${I('building',24)}<span class="lb">Rooms</span></button>
     <button class="dx" data-a="navExplore" data-v="Events" aria-label="Events">${I('cal',24)}<span class="lb">Events</span></button>
@@ -906,8 +916,8 @@ function render(){
   {const k=keyOf(t);if(S.navKey!==k){S.navKey=k;app().classList.remove('nav-hide');}}const fn=SC[t.s]||SC.unavailable;
   view.innerHTML=fn(t);
   // Inner pages (settings, notifications, detail screens) keep the desktop sidebar and right column
-  {const root=S.stack[0]&&S.stack[0].s,inApp=['home','community','explore','profile'].includes(root);
-   if(inApp&&!view.querySelector('.nav'))view.insertAdjacentHTML('beforeend',nav(root).replace('class="nav"','class="nav dxo"'));}
+  {const root=S.stack[0]&&S.stack[0].s,inApp=['home','community','jobs','explore','profile',...BIZ_ROOTS].includes(root);
+   if(inApp&&!view.querySelector('.nav'))view.insertAdjacentHTML('beforeend',(BIZ_ROOTS.includes(root)?bnav(root):nav(root)).replace('class="nav"','class="nav dxo"'));}
   app().dataset.s=t.s;app().dataset.nav=view.querySelector('.nav')?'1':'0';
   document.getElementById('sheet').innerHTML=S.sheet?`<div class="sheet-wrap" data-a="closeSheet"><div class="sheet" role="dialog" aria-modal="true" data-a="noop"><div class="grab"></div>${SH[S.sheet.type](S.sheet)}</div></div>`:'';
   renderRail();
@@ -946,7 +956,9 @@ SC.welcome=()=>`<div class="scroll nonav w-page" style="display:flex;flex-direct
   <div class="stack w-btns" style="gap:10px;margin-top:auto">
     <button class="btn lime block" data-a="go" data-s="signup" data-t="signup">Create account</button>
     <button class="btn outline block" data-a="go" data-s="signup" data-t="signin">I already have an account</button>
-    <button class="btn block" style="color:var(--muted);height:44px" data-a="demo">Skip and explore as a demo user</button>
+    <button class="btn outline block" data-a="go" data-s="bizSignup">I’m hiring: sign up as a business</button>
+    <button class="btn block" style="color:var(--muted);height:44px" data-a="demo">Skip and explore as a demo corper</button>
+    <button class="btn block" style="color:var(--muted);height:44px" data-a="bizDemo">Skip and explore as an approved business</button>
     <div class="row" style="justify-content:center;gap:16px;font-size:13px"><button data-a="go" data-s="legal" data-t="terms" style="color:var(--muted);min-height:36px">Terms</button><button data-a="go" data-s="legal" data-t="privacy" style="color:var(--muted);min-height:36px">Privacy</button><button data-a="go" data-s="help" style="color:var(--muted);min-height:36px">Help</button></div>
   </div></div>`;
 
@@ -1064,8 +1076,7 @@ SC.home=()=>{
   <header style="display:flex;align-items:center;gap:8px;padding:18px 16px 8px">
     <div style="flex:1;min-width:0"><div class="eyebrow">${esc(label)}</div><div class="hd" style="font-weight:700;font-size:28px;margin-top:2px">Oya, what’s up?</div></div>
     <button class="ib" data-a="go" data-s="guides" aria-label="Guides">${I('book')}</button>
-    <button class="ib" data-a="tab" data-t="explore" aria-label="Search">${I('search')}</button>
-    <button class="ib" data-a="go" data-s="notifications" aria-label="Notifications${unread?', unread':''}">${I('bell')}${unread?'<span class="dot"></span>':''}</button>
+    <button class="ib" data-a="go" data-s="notifications" aria-label="Notifications${unread?', '+unreadNotifs()+' unread':''}">${I('bell')}${badge(unreadNotifs())}</button>
   </header>
   ${verifBanner()}${installCard()}
   ${chips(['For You','My Batch','My State','Following'],S.homeFilter,'homeFilter')}
@@ -1073,7 +1084,7 @@ SC.home=()=>{
   ${S.homeFilter==='For You'&&!S.settings.offline?`<div style="padding:0 12px 12px">${guideFeature()}</div>`:''}
   <div class="pad stack">${S.settings.offline?offlineHtml():items.length?items.map(feedItem).join(''):emp}</div>
   ${items.length&&!S.settings.offline?'<div class="empty" style="padding:24px">You’re all caught up.</div>':''}
-  </div>${nav('home')}`;
+  </div>${fab()}${nav('home')}`;
 };
 
 // ===== Post detail =====
@@ -1245,7 +1256,7 @@ function exploreBody(){
   } else if(tab==='People'){
     const u=Object.values(USERS).filter(u=>stateOk(u.state)&&!S.blocked.has(u.id));body=exFilters(false)+`<div class="pad stack">${u.length?u.map(userRow).join(''):empty('No one found','Try another state.')}</div>`;
   }
-  return chips(['For You','Trending','Nationwide','Marketplace','Jobs','Accommodation','Events','Communities','People'],tab,'exTab')+body;
+  return chips(['For You','Trending','Nationwide','Marketplace','Accommodation','Events','Communities','People'],tab,'exTab')+body;
 }
 function searchResults(q){
   const m=s=>String(s||'').toLowerCase().includes(q);
@@ -1269,7 +1280,7 @@ function searchResults(q){
 }
 
 // ===== Listing detail =====
-SC.listing=t=>{const l=LISTINGS[t.id];if(!l||l.deleted)return unavailable('listing');
+SC.listing=t=>{const l=LISTINGS[t.id];if(!l||l.deleted)return unavailable('listing');if(l.kind==='job')return SC.jobDetail(t);
   const o=user(l.owner),mine=l.owner==='me',acc=l.kind==='accommodation',job=l.kind==='job';
   const n=l.photos&&l.photos.length?l.photos.length:3;
   const idx=S.photoIdx?.[l.id]||0;
@@ -1386,6 +1397,7 @@ SC.profile=()=>{
     body=ml.length||me.length?`${ml.length?'<div class="sec">Your listings</div>'+ml.map(listingCard).join(''):''}${me.length?'<div class="sec">Your events</div>'+me.map(eventCard).join(''):''}`:empty('No listings or events','Sell an item, hand over your apartment or organise a meetup.',`<button class="btn sm lime" data-a="create">Create</button>`);}
   return `<div class="scroll"><div class="topbar"><h1>Profile</h1><button class="ib" data-a="share" data-kind="profile" data-id="me" aria-label="Share profile">${I('share')}</button><button class="ib" data-a="go" data-s="settings" aria-label="Settings">${I('gear')}</button></div>
   ${profileHeader(u,true)}
+  <div class="pad" style="padding-top:12px"><div class="list">${li({icon:'briefcase',title:'Hiring profile',sub:hasHiring()?esc(S.me.degree)+' · '+esc(S.me.school):'Degree, school and skills. Needed to apply for jobs.',a:'go',data:'data-s="hiringProfile"',right:chev})}${li({icon:'file',title:'My applications',sub:'See where each one stands',a:'go',data:'data-s="myApps"',right:chev})}</div></div>
   <div style="height:12px"></div>${tabsBar(['Posts','Reposts','Journey','Saved','Listings'],tab,'profileTab')}
   <div class="pad stack">${body}</div></div>${nav('profile')}`;
 };
@@ -1739,7 +1751,7 @@ SH.create=s=>{const lock=!verified();
   const row=(t,ic,l,sub)=>`<button class="li" data-a="compose" data-t="${t}"><span class="ico" style="background:#FF8A3D;color:var(--ink)">${I(ic,18)}</span><span class="t"><b>${l}</b><span>${sub}</span></span>${lock?`<span class="tag grey">${I('lock',11)}Verified</span>`:chev}</button>`;
   return `<h2>What would you like to share?</h2>${s.comm?`<div class="hint" style="margin-bottom:6px">Posting in ${esc(COMM[s.comm].name)}</div>`:''}
   <div class="sec" style="padding:10px 2px 8px">Share something</div><div class="grid2">${tile('photo','camera','Photo / video','Camp moments')}${tile('discussion','disc','Discussion','Start a conversation')}${tile('question','help','Question','Ask corpers')}${tile('poll','poll','Poll','Get a quick vote')}</div>
-  ${s.comm?'':`<div class="sec" style="padding:16px 2px 8px">Opportunities and listings</div><div class="list">${row('job','briefcase','Share a job','Openings, gigs, internships')}${row('sell','bag','Sell an item','Mattress, fan, khaki…')}${row('accommodation','building','Accommodation','Rooms, handovers, roommates')}${row('event','cal','Create an event','Meetups, reunions, CDS outreach')}</div>`}`;};
+  ${s.comm?'':`<div class="sec" style="padding:16px 2px 8px">Opportunities and listings</div><div class="list">${row('sell','bag','Sell an item','Mattress, fan, khaki…')}${row('accommodation','building','Accommodation','Rooms, handovers, roommates')}${row('event','cal','Create an event','Meetups, reunions, CDS outreach')}</div>`}`;};
 SH.gate=s=>`<span class="av" style="width:56px;height:56px;border-radius:18px;background:#FF8A3D;margin-top:4px">${I('lock',26)}</span><h2 style="margin-top:14px">Verified members only</h2>
   <p style="color:var(--soft);line-height:1.5;margin:0 0 18px;font-size:14px">${esc(s.why||'This feature')} is available once your NYSC membership is verified. ${S.verif==='pending'?'Your verification is already in review.':'It takes a couple of minutes to submit.'}</p>
   <button class="btn lime block" data-a="go" data-s="verification">${S.verif==='pending'?'Check status':'Get verified'}</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Not now</button>`;
@@ -2396,4 +2408,4 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Escape'&&S.sheet){closeSheet();}
 });
 render();
-</script></body></html>
+</script><script src="hiring.js"></script></body></html>

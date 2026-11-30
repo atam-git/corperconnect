@@ -10,6 +10,7 @@ const PERMS=[
  ['Verification','VERIFICATION_REVIEW','Approve, reject, request resubmission. Opens ID images'],
  ['Verification','MODERATOR_APPLICATIONS_REVIEW','Review moderator applications'],
  ['Verification','ALUMNI_REVIEW','Confirm alumni status'],
+ ['Businesses','BUSINESSES_REVIEW','Approve, reject or suspend business accounts. Only approved businesses can post jobs'],
  ['Communities','COMMUNITIES_VIEW','View official and member communities'],
  ['Communities','COMMUNITIES_MANAGE','Create official communities, edit, archive, remove, resolve duplicates'],
  ['Communities','MODERATORS_MANAGE','Appoint, change and remove moderators'],
@@ -41,8 +42,8 @@ const ALL=PERMS.map(p=>p.key);
 
 const ROLES=[
  {id:'SUPER_ADMIN',name:'Super admin',desc:'Everything, including roles and permissions. Locked system role.',locked:true,perms:new Set(ALL)},
- {id:'VERIFICATION_REVIEWER',name:'Verification reviewer',desc:'Reviews ID photos, alumni and redeployment requests.',perms:new Set(['MEMBERS_VIEW','VERIFICATION_VIEW','VERIFICATION_REVIEW','ALUMNI_REVIEW'])},
- {id:'TRUST_AND_SAFETY',name:'Trust and safety',desc:'Reports, sanctions, appeals, scam handling.',perms:new Set(['MEMBERS_VIEW','MEMBERS_MANAGE','REPORTS_VIEW','REPORTS_MANAGE','LISTINGS_VIEW','LISTINGS_MODERATE','EVENTS_MODERATE','APPEALS_MANAGE','RISK_RULES_MANAGE','COMMUNITIES_VIEW','COMMUNITY_CONTENT_MODERATE','COMMUNITY_MEMBERS_MANAGE'])},
+ {id:'VERIFICATION_REVIEWER',name:'Verification reviewer',desc:'Reviews ID photos, alumni and redeployment requests.',perms:new Set(['MEMBERS_VIEW','VERIFICATION_VIEW','VERIFICATION_REVIEW','ALUMNI_REVIEW','BUSINESSES_REVIEW'])},
+ {id:'TRUST_AND_SAFETY',name:'Trust and safety',desc:'Reports, sanctions, appeals, scam handling.',perms:new Set(['BUSINESSES_REVIEW','MEMBERS_VIEW','MEMBERS_MANAGE','REPORTS_VIEW','REPORTS_MANAGE','LISTINGS_VIEW','LISTINGS_MODERATE','EVENTS_MODERATE','APPEALS_MANAGE','RISK_RULES_MANAGE','COMMUNITIES_VIEW','COMMUNITY_CONTENT_MODERATE','COMMUNITY_MEMBERS_MANAGE'])},
  {id:'COMMUNITY_MANAGER',name:'Community manager',desc:'Official communities, moderators and announcements.',perms:new Set(['COMMUNITIES_VIEW','COMMUNITIES_MANAGE','MODERATOR_APPLICATIONS_REVIEW','MODERATORS_MANAGE','COMMUNITY_CONTENT_MODERATE','COMMUNITY_MEMBERS_MANAGE','ANNOUNCEMENTS_MANAGE'])},
  {id:'STAFF_MODERATOR',name:'Staff moderator',desc:'Day-to-day content moderation across the platform.',perms:new Set(['MEMBERS_VIEW','COMMUNITIES_VIEW','COMMUNITY_CONTENT_MODERATE','COMMUNITY_MEMBERS_MANAGE','REPORTS_VIEW','REPORTS_MANAGE','LISTINGS_VIEW','LISTINGS_MODERATE','EVENTS_MODERATE'])},
  {id:'CONTENT_EDITOR',name:'Content editor',desc:'Announcements, camp schedules and pages.',perms:new Set(['ANNOUNCEMENTS_MANAGE','NOTIFICATIONS_SEND','CAMP_SCHEDULE_MANAGE','PAGES_MANAGE'])},
@@ -97,6 +98,19 @@ MEMBERS.find(m=>m.id==='m25').sanctions.push({type:'SUSPEND',reason:'Confirmed p
 const member=id=>MEMBERS.find(m=>m.id===id);
 
 // ---------- Verification submissions ----------
+// Business sign-ups waiting for a decision, and businesses already decided.
+const BIZREQ=[
+ {id:'bq1',name:'Lokoja Labs',state:'Kogi',person:'Ada Musa',phone:'0803 411 2290',email:'ada@lokojalabs.example',reg:'RC 1829443',web:'lokojalabs.example',about:'Water testing laboratory serving Lokoja and nearby towns. Plans to hire two lab assistants.',status:'PENDING',when:'2 hours ago',jobs:0},
+ {id:'bq2',name:'Sunrise Foods Ltd',state:'Lagos',person:'Bola Adewale',phone:'0805 118 7764',email:'bola@sunrisefoods.example',reg:'RC 1520018',web:'sunrisefoods.example',about:'Packaged food maker in Ikeja. Needs a production assistant and a sales rep.',status:'PENDING',when:'Yesterday',jobs:0},
+ {id:'bq3',name:'Quick Cash Jobs',state:'FCT',person:'Mr Peter',phone:'0701 000 4411',email:'quickcash.jobs@mailbox.example',reg:'Not given',web:'',about:'We give you jobs fast. Pay a small registration to start working today.',status:'PENDING',when:'3 days ago',jobs:0},
+ {id:'bq4',name:'Kano Digital Hub',state:'Kano',person:'Hauwa Garba',phone:'0809 220 3318',email:'hauwa@kdhub.example',reg:'RC 1388204',web:'kdhub.example',about:'A product studio building software for small businesses in Kano.',status:'APPROVED',when:'2 weeks ago',jobs:2},
+ {id:'bq5',name:'Lens & Co',state:'Lagos',person:'Femi Ojo',phone:'0802 774 1209',email:'femi@lensandco.example',reg:'BN 2904411',web:'lensandco.example',about:'Event photography and video across Lagos.',status:'APPROVED',when:'3 weeks ago',jobs:3},
+ {id:'bq6',name:'Greenfield College',state:'FCT',person:'Mrs Ibe',phone:'0806 330 9012',email:'hr@greenfield.example',reg:'RC 0912884',web:'greenfield.example',about:'A secondary school with campuses in Abuja and Abeokuta.',status:'APPROVED',when:'1 month ago',jobs:2},
+ {id:'bq7',name:'Fast Hire NG',state:'Lagos',person:'Unknown',phone:'0813 500 6021',email:'fasthire@mailbox.example',reg:'Not given',web:'',about:'Hiring agents. Registration fee applies.',status:'REJECTED',when:'1 week ago',jobs:0}
+];
+const BIZ_REJECT=['We could not verify your business registration','The website or contact details do not match','This looks like a job-posting scam','This business is already registered with us'];
+const BIZ_APPROVE=['Registration verified','Website and contact verified'];
+const BIZ_SUSPEND=['Asked applicants to pay','Fake or misleading jobs reported','Harassed applicants'];
 const SUBS=[
  {id:'v1',mid:'m9',kind:'MEMBER_VERIFICATION',status:'PENDING',wait:41,img:'media/id/id1.svg',flags:[],note:''},
  {id:'v2',mid:'m10',kind:'MEMBER_VERIFICATION',status:'PENDING',wait:30,img:'media/id/id2.svg',flags:[],note:''},
