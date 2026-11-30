@@ -35,6 +35,8 @@ a{color:var(--accent-text)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #stage{min-height:100%;display:flex;align-items:center;justify-content:center}
 #app{position:relative;width:100%;height:100vh;height:100dvh;background:var(--bg);overflow:hidden}
+/* Phone: pin the app to the visible window. 100dvh can be taller than the window in an installed app, which pushed the bottom nav and the + button off screen. */
+@media (max-width:639px){#app{position:fixed;inset:0;height:auto}}
 /* Responsive: phone is the base layout. Tablet and desktop adapt the same screens. */
 #rail{display:none}
 .nav .lb{display:none}
@@ -1245,8 +1247,6 @@ function exploreBody(){
     body=exFilters(false)+`<div class="pad stack"><div class="hint" style="padding:0 4px">Posts from outside ${esc(S.me.state)}. Pick a state to narrow it down, for example before a redeployment.</div>${ps.length?ps.map(p=>`<div><div class="row" style="gap:6px;font-size:12px;color:var(--muted);padding:0 6px 6px">${I('mappin',13)}${esc(p.state)}</div>${postCard(p)}</div>`).join(''):empty('Nothing from this state yet','Try another state.')}</div>`;
   } else if(tab==='Marketplace'){
     const l=lst('item');body=exFilters(true)+`<div class="pad">${l.length?`<div class="grid2">${l.map(itemTile).join('')}</div>`:empty('No items match','Try a different state or price.')}</div>`;
-  } else if(tab==='Jobs'){
-    const l=lst('job').filter(x=>S.jobType==='All'||x.jobType===S.jobType);body=exFilters(true)+chips(['All','Full-time','Part-time','Contract','Internship','Gig'],S.jobType,'jobType')+`<div class="pad stack">${l.length?l.map(listingCard).join(''):empty('No jobs here yet','Know of an opening? Share it from the Create button.')}</div>`;
   } else if(tab==='Accommodation'){
     const l=lst('accommodation');body=exFilters(true)+`<div class="pad stack">${l.length?l.map(listingCard).join(''):empty('No places match','Try a different state or price.')}</div>`;
   } else if(tab==='Events'){
@@ -2122,7 +2122,6 @@ A.pickMention=d=>{const el=document.getElementById('f-comment');if(!el)return;el
 function forYouBody(){
   const me=S.me,near=(a,b)=>(b.state===me.state)-(a.state===me.state);
   const ok=l=>!l.deleted&&l.status==='Available'&&!hiddenAuthor(l.owner);
-  const jobs=Object.values(LISTINGS).filter(l=>l.kind==='job'&&ok(l)).sort(near).slice(0,3);
   const items=Object.values(LISTINGS).filter(l=>l.kind==='item'&&ok(l)).sort(near).slice(0,4);
   const places=Object.values(LISTINGS).filter(l=>l.kind==='accommodation'&&ok(l)).sort(near).slice(0,2);
   const evs=Object.values(EVENTS).filter(e=>!e.deleted&&e.status==='Upcoming').slice(0,2);
@@ -2130,7 +2129,7 @@ function forYouBody(){
   const comms=Object.values(COMM).filter(c=>!c.joined).slice(0,3);
   const sec=(t,h,tab)=>`<div class="row" style="justify-content:space-between;padding:14px 2px 8px"><span class="eyebrow">${t}</span>${tab?`<button data-a="exTab" data-v="${tab}" style="font-size:13px;font-weight:700;color:var(--accent-text);min-height:32px">See all</button>`:''}</div>${h}`;
   const rec=S.recent.length?`<div class="pad" style="padding-bottom:0"><div class="row" style="justify-content:space-between"><span class="eyebrow">Recent searches</span><button data-a="clearRecent" style="font-size:13px;font-weight:700;color:var(--muted);min-height:32px">Clear</button></div><div class="chips" style="padding:8px 0 0">${S.recent.map(r=>`<button class="chip" data-a="setQ" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`:'';
-  return rec+`<div class="pad stack" style="gap:10px">${sec('Jobs for you',jobs.map(listingCard).join(''),'Jobs')}${sec('Marketplace picks',`<div class="grid2">${items.map(itemTile).join('')}</div>`,'Marketplace')}${sec('Places to stay',places.map(listingCard).join(''),'Accommodation')}${sec('Happening soon',evs.map(eventCard).join(''),'Events')}${sec('People to follow',ppl.map(userRow).join(''),'People')}${sec('Communities for you',comms.map(c=>commRow(c)).join(''),'Communities')}</div>`;
+  return rec+`<div class="pad stack" style="gap:10px">${sec('Marketplace picks',`<div class="grid2">${items.map(itemTile).join('')}</div>`,'Marketplace')}${sec('Places to stay',places.map(listingCard).join(''),'Accommodation')}${sec('Happening soon',evs.map(eventCard).join(''),'Events')}${sec('People to follow',ppl.map(userRow).join(''),'People')}${sec('Communities for you',comms.map(c=>commRow(c)).join(''),'Communities')}</div>`;
 }
 A.jobType=d=>{S.jobType=d.v;render();};
 A.clearRecent=()=>{S.recent=[];render();};
@@ -2152,13 +2151,12 @@ function searchResults(q){
     on('Places')?sec('Places',pl.slice(0,3).map(s=>`<button class="card row" data-a="exPlace" data-v="${s}" style="width:100%;text-align:left;padding:12px">${I('mappin',20,'style="color:var(--accent-text)"')}<span style="flex:1"><b>${s}</b><span class="hint" style="display:block">Rentals, jobs, items, events and people in ${s}</span></span>${I('chevR',18)}</button>`).join('')):'',
     on('People')?sec('People',ppl.slice(0,T==='People'?20:3).map(userRow).join('')):'',
     on('Communities')?sec('Communities',com.slice(0,T==='Communities'?20:3).map(c=>commRow(c)).join('')):'',
-    on('Jobs')?sec('Jobs',lis.filter(l=>l.kind==='job').slice(0,T==='Jobs'?20:3).map(listingCard).join('')):'',
     on('Items')?sec('Items for sale',lis.filter(l=>l.kind==='item').slice(0,T==='Items'?20:3).map(listingCard).join('')):'',
     on('Rentals')?sec('Accommodation',lis.filter(l=>l.kind==='accommodation').slice(0,T==='Rentals'?20:3).map(listingCard).join('')):'',
     on('Events')?sec('Events',evs.slice(0,T==='Events'?20:3).map(eventCard).join('')):'',
     on('Posts')?sec('Posts',pos.slice(0,T==='Posts'?20:4).map(p=>postCard(p)).join('')):''
   ];
-  const row=chips(['All','People','Posts','Communities','Jobs','Items','Rentals','Events','Places'],T,'searchType');
+  const row=chips(['All','People','Posts','Communities','Items','Rentals','Events','Places'],T,'searchType');
   const head=tag?`<div class="pad" style="padding-bottom:8px"><div class="card row" style="gap:10px"><span class="ico" style="width:40px;height:40px;border-radius:14px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center">${I('trend',20)}</span><span><b class="hd" style="font-size:18px">${esc(tag[0])}</b><span class="hint" style="display:block">${tag[1]} across Nigeria</span></span></div></div>`:'';
   const saved=S.savedSearches.some(x=>x.q===S.q.trim().toLowerCase());
   const saveBar=`<div class="pad" style="padding-bottom:6px"><button class="btn sm ${saved?'lime':'dark'}" data-a="saveSearch">${I('bell',16)}${saved?'Saved. We’ll alert you':'Save this search and get alerts'}</button></div>`;
@@ -2365,7 +2363,8 @@ FEED.splice(3,0,{k:'post',id:'pl1'},{k:'post',id:'pl2'});
 NOTIF.unshift({id:'ss1',cat:'social',text:'<b>New match</b> for your saved search “room in yaba”: 2 new rooms',time:'20m',read:false,go:['savedSearches']});
 (function(){function pill(){if(topScreen().s!=='home'||document.getElementById('newpill'))return;const sc=document.querySelector('.scroll');if(!sc||sc.scrollTop<200)return;
   app().insertAdjacentHTML('beforeend','<button id="newpill" data-a="newPostsGo" style="position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:30;background:#C8F169;color:#0F1211;font-weight:700;font-size:13px;border-radius:20px;padding:9px 16px;box-shadow:0 6px 18px rgba(0,0,0,.35)">↑ 3 new posts</button>');}
-  setInterval(pill,15000);})();
+  /* "3 new posts" pill hidden in the prototype (30 Nov 2026). Re-enable: setInterval(pill,15000); */
+  })();
 
 // ---- tag people in a post, invite link
 function replyField(){return fld('replyWho','Who can reply',{opts:['Everyone','People I follow','Nobody'],hint:'You can always reply to your own post.'});}
