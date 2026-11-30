@@ -37,4 +37,4 @@ The new code lives in `hiring.js` (loaded after the main script in `index.html`)
 **In the admin console** (sign in with any email and password)
 - New **Businesses** screen and permission `BUSINESSES_REVIEW`: a queue of sign-ups, a risk warning for businesses with no registration number, and approve, reject or suspend with a reason.
 
-Not yet changed in this prototype: `PRD.md` (still says jobs are shared by members and there is no in-app messaging), the landing and info pages, and the explore search results for jobs.
+Updated 30 Nov 2026: Explore no longer has a Jobs tab, a "Jobs for you" section or a Jobs search chip. The "3 new posts" pill is hidden. On phones `#app` is `position:fixed` so the bottom nav and the + button stay inside the visible window of an installed app.
