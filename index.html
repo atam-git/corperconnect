@@ -642,6 +642,18 @@ const S={
   draft:{}, errors:{}, sheet:null, scrollMem:{}, curKey:'', loadedMedia:new Set(), seq:100
 };
 const NOTIF=NOTIFS.map(n=>({...n}));
+// ---- Sample data for the demo user: own listings and event, plus saved things
+const mk=(id,kind,o)=>{LISTINGS[id]={id,kind,status:'Available',likes:0,saved:false,liked:false,color:'#2B343B',contact:{wa:true,call:false},fees:[],...o};};
+const ph=(...n)=>n.map(x=>'media/img/p'+x+'.jpg');
+mk('mine1','item',{title:'Study table and chair',condition:'Used',price:25000,area:'Kano Municipal',state:'Kano',owner:'me',date:'3 days ago',likes:12,photos:ph(62,63),desc:'Sturdy wooden table with a padded chair. Moving out after camp, so I need it gone by the end of the month.'});
+mk('mine2','accommodation',{title:'Bed space in shared room, near Kano camp',type:'Room in shared flat',price:180000,unit:'/ year',fees:[['Agency fee',18000]],area:'Kano Municipal',state:'Kano',owner:'me',date:'1 week ago',avail:'From 5 Dec',likes:31,photos:ph(70,71,72),desc:'Shared with one other corper. Light and water most days. Five minutes by bike to the camp gate.'});
+S.myListings.push('mine1','mine2');
+EVENTS.evme={id:'evme',title:'CDS football afternoon',day:'12',mon:'DEC',date:'Sat, 12 Dec',time:'4:00 PM',location:'Sani Abacha Stadium grounds, Kano',state:'Kano',organiser:'me',orgName:null,interested:23,going:9,rsvp:'going',status:'Upcoming',color:'#3A4A2B',link:'',desc:'Friendly five-a-side between platoons. Bring boots and water. All batches welcome.'};
+S.myEvents.push('evme');
+// Saved: listings (one in each folder), two posts, and an event you are going to
+['item6','item7','acc4','job1'].forEach(id=>{if(LISTINGS[id])LISTINGS[id].saved=true;});
+['p1','p4'].forEach(id=>{if(POSTS[id])POSTS[id].saved=true;});
+if(EVENTS.ev2){EVENTS.ev2.rsvp='going';EVENTS.ev2.going++;}
 const verified=()=>S.verif==='verified';
 
 // ---------- Utils ----------
@@ -2291,6 +2303,7 @@ document.addEventListener('keydown',e=>{if(!S.lb||S.lb.list.length<2)return;if(e
 // scam-link warning, saved searches, bookmark folders, scoped trending =====
 Object.assign(S,{mutedWords:['forex','crypto signal'],mutedPosts:new Set(),bells:new Set(),pinned:null,drafts:[],folders:['Jobs to apply','Rooms to see'],folderMap:{},savedFolder:'All',
   savedSearches:[{q:'room in yaba',alert:true},{q:'junior developer',alert:false}],trendScope:'Nigeria',noGuard:false});
+S.folderMap['listing:job1']='Jobs to apply';S.folderMap['listing:acc4']='Rooms to see';
 
 // ---- helpers
 function folderOf(k){return S.folderMap[k]||'Unfiled';}
