@@ -1453,11 +1453,11 @@ function nstack(n){
   return `<span style="position:relative;width:42px;height:42px;flex:none;display:block">${a.map((x,i)=>`<span style="position:absolute;${['left:0;top:0','left:16px;top:10px','left:6px;top:20px'][i]};border:2px solid var(--surface);border-radius:50%;display:flex">${av(user(x),24)}</span>`).join('')}</span>`;
 }
 SC.notifications=()=>{const tab=S.notifTab;
-  const list=NOTIF.filter(n=>tab==='All'||(tab==='Social'&&n.cat==='social')||(tab==='Communities'&&n.cat==='community'));
+  const list=NOTIF.filter(n=>tab==='All'||(tab==='Social'&&n.cat==='social')||(tab==='Communities'&&n.cat==='community')||(tab==='Jobs'&&n.cat==='jobs'));
   return `${tb('Notifications',{right:`<button class="btn sm dark" data-a="readAll">Mark all read</button>`})}<div class="scroll nonav">
-  ${chips(['All','Social','Communities'],tab,'notifTab')}
+  ${chips(['All','Social','Communities','Jobs'],tab,'notifTab')}
   <div class="pad stack">${list.length?`<div class="list">${list.map(n=>`<button class="li" data-a="openNotif" data-id="${n.id}" style="${n.read?'':'background:var(--unread)'}">
-    ${n.kind?nstack(n):n.u?av(user(n.u),42):`<span class="ico" style="width:42px;height:42px;border-radius:14px;background:${n.cat==='service'?'#FF8A3D':'var(--line)'};color:${n.cat==='service'?'var(--ink)':'var(--text)'}">${I(n.cat==='service'?'megaphone':'users',18)}</span>`}
+    ${n.kind?nstack(n):n.u?av(user(n.u),42):`<span class="ico" style="width:42px;height:42px;border-radius:14px;background:${n.cat==='service'?'#FF8A3D':'var(--line)'};color:${n.cat==='service'?'var(--ink)':'var(--text)'}">${I(n.cat==='service'?'megaphone':n.cat==='jobs'?'briefcase':'users',18)}</span>`}
     <span class="t"><span class="nt" style="color:var(--text);font-size:14px;line-height:1.4;margin:0">${n.cat==='service'?'<span class="tag oranges" style="padding:1px 6px;font-size:10px;margin-right:4px">Service</span>':''}${ntext(n)}</span><span>${n.time}</span></span>
     ${n.read?'':'<span style="width:10px;height:10px;border-radius:5px;background:#C8F169;flex:none"><span class="vh">Unread</span></span>'}</button>`).join('')}</div>`:empty('You’re all caught up','')}
   <button class="btn dark block" data-a="go" data-s="notifSettings">${I('gear',18)}Notification settings</button></div></div>`;};

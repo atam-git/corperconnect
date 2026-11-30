@@ -38,3 +38,14 @@ The new code lives in `hiring.js` (loaded after the main script in `index.html`)
 - New **Businesses** screen and permission `BUSINESSES_REVIEW`: a queue of sign-ups, a risk warning for businesses with no registration number, and approve, reject or suspend with a reason.
 
 Updated 30 Nov 2026: Explore no longer has a Jobs tab, a "Jobs for you" section or a Jobs search chip. The "3 new posts" pill is hidden. On phones `#app` is `position:fixed` so the bottom nav and the + button stay inside the visible window of an installed app.
+
+Updated 30 Nov 2026 (hiring gaps closed):
+- **Chat tab** for businesses now opens (was a missing route).
+- **Invitations reach the corper:** "Invited" tag, an "Invited to apply" section on the Jobs tab, a banner on the job, and a notification. In Find talent you appear in results if you turned on Open to work, so you can invite yourself.
+- **Notifications** have a Jobs tab: invited, status changes, new messages.
+- **Statuses:** Hired and Not selected are final. Chat cannot start on Not selected.
+- **Chat:** read-only after Not selected, withdrawal, a block or a suspension. 1,000 character limit. Links go through the link warning. Block ends the chat.
+- **Jobs:** Mark as filled, Close, Reopen, and Edit. Closing date must be within 60 days.
+- **Business states:** edit business details (goes back to review), rejected screen (pending screen has a demo button), and suspended (Business tab, demo button).
+- **Hiring profile** has a town or city, which Find talent searches.
+- **Desktop right panel** for business accounts shows hiring counts, quick actions and hiring rules instead of the social rail (trending, people to follow).
