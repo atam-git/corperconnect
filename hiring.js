@@ -64,6 +64,18 @@ const jobNotify=(text,go)=>{NOTIF.unshift({id:uid('n'),cat:'jobs',text,time:'Jus
 const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
 const fmtDay=x=>new Date(x+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const bizOn=()=>S.bizState==='approved';
+// Business side: unread counts, its own notifications and applicant extras.
+const bizApps=()=>{const mine=new Set(bizJobs().map(l=>l.id));return APPS.filter(a=>mine.has(a.job));};
+const newCount=()=>bizApps().filter(a=>a.status==='New').length;
+const bizUnread=()=>THREADS.filter(h=>h.biz===S.biz?.id&&h.unreadBiz).length;
+const BNOTIF=[
+  {id:'bn1',icon:'comment',text:'<b>Tunde Adeyemi</b> replied about <b>Junior frontend developer</b>',time:'Mon 15:40',read:false,go:['chat','th2']},
+  {id:'bn2',icon:'file',text:'<b>Emeka Okafor</b> applied for <b>Data analyst intern</b>',time:'3 hours ago',read:false,go:['bjob','job15']},
+  {id:'bn3',icon:'clock',text:'<b>Data analyst intern</b> closes soon. Extend it if you still need people.',time:'Today',read:true,go:['bjob','job15']}
+];
+const bizNotify=(job,icon,text,go)=>{if(LISTINGS[job].owner===MYBIZ)BNOTIF.unshift({id:uid('bn'),icon,text,time:'Just now',read:false,go});};
+const AVAIL={t1:'After my service year',t3:'Available now',t5:'Weekends only'};
+const availOf=p=>p.id==='me'?S.me.availability:(AVAIL[p.id]||'Available now');
 const meTalent=()=>({...who('me'),city:S.me.city||S.me.state,open:true});
 const findTalent=id=>id==='me'?meTalent():TALENT.find(x=>x.id===id);
 const blockedByTalent=id=>THREADS.some(h=>h.who===id&&h.biz===S.biz?.id&&h.blocked&&h.blockedBy==='corper');
@@ -86,7 +98,12 @@ const myThreads=()=>THREADS.filter(th=>S.role==='business'?th.biz===S.biz?.id:th
 // How many chats have a message the corper has not opened. The Home header shows it as an orange count.
 const unreadChats=()=>S.role==='business'?0:THREADS.filter(th=>th.who==='me'&&th.unread).length;
 
-Object.assign(S,{role:'corper',biz:null,bizState:'approved',jobType:S.jobType||'All',bizFilter:'All',talentQ:{deg:'',school:'',skill:'',where:''},invited:new Set()});
+Object.values(LISTINGS).filter(l=>l.owner===MYBIZ&&l.kind==='job').forEach(l=>{const soon=l.id==='job15';l.closesIso=iso(soon?16:21);if(soon)l.closes='Closes '+fmtDay(l.closesIso);});
+THREADS.find(h=>h.id==='th2').unreadBiz=true;
+INVITES.push({to:'t5',job:'job15',biz:MYBIZ,when:'2 days ago'},{to:'t4',job:'job15',biz:MYBIZ,when:'Yesterday'});
+{const l=Object.values(LISTINGS).find(x=>x.kind==='job'&&x.owner!==MYBIZ&&x.status==='Available'&&!APPS.some(a=>a.job===x.id));if(l){l.closesIso=iso(3);l.closes='Closes '+fmtDay(l.closesIso);}}
+APPS.find(a=>a.id==='a5').changed=true;
+Object.assign(S,{jobTab:'All jobs',jobQ:'',jobState:'All states',bizJobFilter:'All',role:'corper',biz:null,bizState:'approved',jobType:S.jobType||'All',bizFilter:'All',talentQ:{deg:'',school:'',skill:'',where:''},invited:new Set()});
 Object.assign(S.me,{degree:'',school:'',skills:[],availability:'Available now',open:false,city:''});
 
 // The business avatar uses the same circle as people. A small tag says it is a business.
@@ -96,36 +113,53 @@ function adsRow(l){return `<span style="display:block;font-size:12px;color:var(-
 
 // ---------- Business navigation ----------
 function bnav(active){
-  const b=(t,ic,l)=>`<button class="${active===t?'on':''}" data-a="tab" data-t="${t}" aria-label="${l}" ${active===t?'aria-current="page"':''}>${I(ic,active===t?22:24)}<span class="lb">${l}</span></button>`;
-  return `<nav class="nav" aria-label="Main">${b('bjobs','briefcase','My jobs')}${b('bapplicants','file','Applicants')}${b('btalent','search','Find talent')}${b('binbox','comment','Chat')}${b('bprofile','user','Business')}</nav>`;
+  const b=(t,ic,l,n=0)=>`<button class="${active===t?'on':''}" data-a="tab" data-t="${t}" aria-label="${l}${n?', '+n+' new':''}" ${active===t?'aria-current="page"':''}>${I(ic,active===t?22:24)}${badge(n)}<span class="lb">${l}</span></button>`;
+  return `<nav class="nav" aria-label="Main">${b('bjobs','briefcase','My jobs')}${b('bapplicants','file','Applicants',newCount())}${b('btalent','search','Find talent')}${b('binbox','comment','Chat',bizUnread())}${b('bprofile','user','Business')}</nav>`;
 }
 
 // ---------- Corper: Jobs tab ----------
+const closingSoon=l=>l.status==='Available'&&!!l.closesIso&&l.closesIso>=iso(0)&&l.closesIso<=iso(5);
+const jobRank=l=>l.at||(l.date==='Today'?1:0);
+const allJobs=()=>Object.values(LISTINGS).filter(x=>x.kind==='job'&&!x.deleted).sort((a,b)=>jobRank(b)-jobRank(a));
+const openInvites=()=>INVITES.filter(i=>i.to==='me'&&!i.declined&&LISTINGS[i.job].status==='Available'&&!myApp(i.job));
+function jobResults(){const q=S.jobQ.trim().toLowerCase();
+  const l=allJobs().filter(x=>x.status==='Available'&&(S.jobType==='All'||x.jobType===S.jobType)&&(S.jobState==='All states'||x.state===S.jobState)&&(!q||`${x.title} ${x.company} ${x.area} ${x.state}`.toLowerCase().includes(q)));
+  // Without filters, invited jobs already show in their own section above.
+  const above=!q&&S.jobType==='All'&&S.jobState==='All states'?openInvites().map(i=>i.job):[],shown=l.filter(x=>!above.includes(x.id));
+  return `<div class="hint">${l.length} open job${l.length===1?'':'s'}. Never pay to get a job.</div>${l.length?shown.map(jobCard).join(''):empty('No jobs match','Try another word, state or type.','<button class="btn sm dark" data-a="jobClear">Clear filters</button>')}`;}
+LIVE.jobQ=x=>{S.jobQ=x;const el=document.getElementById('jobResults');if(el)el.innerHTML=jobResults();};
+CH.jobState=x=>{S.jobState=x;render();};
+A.jobClear=()=>{S.jobQ='';S.jobState='All states';S.jobType='All';render();};
+const seenChanges=()=>APPS.forEach(a=>{if(a.t==='me')a.changed=false;});
+A.jobTab=d=>{if(S.jobTab==='Applied'&&d.v!=='Applied')seenChanges();S.jobTab=d.v;S.scrollMem[keyOf(topScreen())]=0;const sc=document.querySelector('#view .scroll');if(sc)sc.scrollTop=0;render();};
+function openWorkCard(){const has=hasHiring(),hint=!has?'Add degree, school and skills to turn it on.':!S.me.city?'Add your town so nearby businesses find you.':S.me.open?'Businesses can find you.':'Off. Turn it on so businesses can find you.';
+  return `<div class="card row" style="gap:12px;align-items:center;padding:12px 14px"><button data-a="go" data-s="hiringProfile" style="flex:1;min-width:0;text-align:left"><b style="display:block;font-size:15px">Open to work</b><span class="hint" style="display:block">${hint}</span><span style="display:block;font-size:13px;font-weight:600;color:var(--accent-text);margin-top:2px">${has?'Edit hiring profile':'Set up hiring profile'}</span></button>${sw(S.me.open,'x','Open to work').replace('data-a="toggleSet" data-k="x"','data-a="toggleOpen"')}</div>`;}
 SC.jobs=()=>{
-  const l=Object.values(LISTINGS).filter(x=>x.kind==='job'&&!x.deleted&&(S.jobType==='All'||x.jobType===S.jobType));
-  const mine=APPS.filter(a=>a.t==='me').length;
-  return `${tb('Jobs',{back:false,right:`<button class="ib" data-a="go" data-s="inbox" aria-label="Messages${unreadChats()?', '+unreadChats()+' unread':''}">${I('comment')}${badge(unreadChats())}</button><button class="ib" data-a="go" data-s="myApps" aria-label="My applications${mine?`, ${mine}`:''}">${I('file')}</button>`})}
-  <div class="scroll"><div class="pad stack">
-    <div class="card row" style="gap:12px;align-items:center">
-      <span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Open to work</b><span class="hint">${S.me.open?'Businesses can find you by degree, school, skills and place.':hasHiring()?'Off. Turn it on so businesses can find you.':'Add your degree, school and skills to turn it on.'}</span></span>
-      ${sw(S.me.open,'x','Open to work').replace('data-a="toggleSet" data-k="x"','data-a="toggleOpen"')}
-    </div>
-    ${li({icon:'edit',title:hasHiring()?'Edit my hiring profile':'Set up my hiring profile',sub:hasHiring()?`${esc(S.me.degree)} · ${esc(S.me.school)}`:'Degree, school and skills. Needed to apply.',a:'go',data:'data-s="hiringProfile"',right:chev})}
-    ${(()=>{const iv=INVITES.filter(i=>i.to==='me'&&LISTINGS[i.job].status==='Available'&&!myApp(i.job));return iv.length?`<div class="sec">Invited to apply · ${iv.length}</div>${iv.map(i=>jobCard(LISTINGS[i.job])).join('')}`:'';})()}
+  const mine=APPS.filter(a=>a.t==='me'),saved=allJobs().filter(l=>l.saved),updated=mine.filter(a=>a.changed).length,cur=S.jobTab;
+  const tab=(t,n,dot)=>`<button role="tab" aria-selected="${cur===t}" class="${cur===t?'on':''}" data-a="jobTab" data-v="${t}">${t}${n?' · '+n:''}${dot?'<span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:#FF8A3D;margin-left:6px"><span class="vh">Updated</span></span>':''}</button>`;
+  let body;
+  if(cur==='Applied')body=`<div class="pad stack">${appRows()}</div>`;
+  else if(cur==='Saved')body=`<div class="pad stack">${saved.length?saved.map(jobCard).join(''):empty('No saved jobs','Open a job and tap the bookmark.')}</div>`;
+  else{const iv=openInvites(),states=['All states',...new Set(allJobs().filter(l=>l.status==='Available').map(l=>l.state))];
+    body=`<div class="pad stack">${openWorkCard()}
+    ${iv.length?`<div class="sec">Invited to apply · ${iv.length}</div>${iv.map(i=>`<div class="stack" style="gap:6px">${jobCard(LISTINGS[i.job])}<button class="btn sm dark" style="align-self:flex-end" data-a="inviteDecline" data-id="${i.job}">Not interested</button></div>`).join('')}`:''}
+    <div class="row" style="gap:8px"><label class="vh" for="f-jobQ">Search jobs</label><input class="inp" id="f-jobQ" data-live="jobQ" value="${esc(S.jobQ)}" placeholder="Search jobs" style="flex:1;min-width:0"><label class="vh" for="f-jobState">State</label><select class="inp" id="f-jobState" data-c="jobState" style="width:42%">${states.map(x=>`<option ${x===S.jobState?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
     ${chips(['All','Full-time','Part-time','Contract','Internship','Gig'],S.jobType,'jobFilter')}
-    <div class="hint">Jobs come from approved businesses. Never pay to get a job.</div>
-    ${l.length?l.map(jobCard).join(''):empty('No jobs here yet','Try another type.')}
-  </div></div>${nav('jobs')}`;
+    <div class="pad stack" id="jobResults">${jobResults()}</div>`;}
+  return `${tb('Jobs',{back:false,right:`<button class="ib" style="position:relative" data-a="go" data-s="inbox" aria-label="Messages${unreadChats()?', '+unreadChats()+' unread':''}">${I('comment')}${badge(unreadChats())}</button>`})}
+  <div class="scroll"><div class="pad" style="padding-bottom:10px"><div class="seg" role="tablist">${tab('All jobs')}${tab('Applied',mine.length,updated)}${tab('Saved',saved.length)}</div></div>${body}</div>${nav('jobs')}`;
 };
+A.inviteDecline=d=>{INVITES.filter(i=>i.to==='me'&&i.job===d.id).forEach(i=>{i.declined=true;});render();toast('Invitation removed. The business is not told.');};
 function jobCard(l){
-  const b=bizOf(l),mine=myApp(l.id);
+  const b=bizOf(l),mine=myApp(l.id),invited=!mine&&l.status==='Available'&&INVITES.some(i=>i.to==='me'&&i.job===l.id&&!i.declined);
   return `<button class="card" data-a="openListing" data-id="${l.id}" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px">
     ${bizAv(b,56)}
     <span style="min-width:0;flex:1;display:block">
-      <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag orange">${esc(l.jobType)}</span>${l.status!=='Available'?statusPill(l.status,'job'):''}${mine?appTag(mine.status):''}${!mine&&l.status==='Available'&&invitedTo('me',l.id)?'<span class="tag lime">Invited</span>':''}</span>
+      <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="tag orange">${esc(l.jobType)}</span>${l.status!=='Available'?statusPill(l.status,'job'):''}${mine?appTag(mine.status):''}${S.role!=='business'&&invited?'<span class="tag lime">Invited</span>':''}${closingSoon(l)?'<span class="tag oranges">Closing soon</span>':''}</span>
       <span style="display:block;font-weight:600;font-size:15px;margin-top:3px">${esc(l.title)}</span>
       <span style="display:block;font-size:12px;color:var(--soft)">${esc(l.company)} · ${esc(l.area)}, ${esc(l.state)}</span>
       <span class="hd" style="display:block;font-weight:700;font-size:17px;color:var(--accent-text)">${naira(l.price)}<span style="font-family:Inter;font-weight:500;font-size:12px;color:var(--muted)"> ${l.unit||''}</span></span>
+      <span class="hint" style="display:block">${esc(l.status==='Available'?(l.closes||'Open'):'No longer taking applications')}</span>
     </span></button>`;
 }
 A.jobFilter=d=>{S.jobType=d.v;render();};
@@ -147,7 +181,7 @@ SC.jobDetail=t=>{
     <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between"><button class="ib" style="background:rgba(15,18,17,.75);color:var(--on-dark)" data-a="back" aria-label="Back">${I('back')}</button>
     <button class="ib" style="${l.saved?'background:#C8F169;color:var(--ink)':'background:rgba(15,18,17,.75);color:var(--on-dark)'}" data-a="saveListing" data-id="${l.id}" aria-pressed="${l.saved}" aria-label="Save job">${I('bookmark',20,l.saved?'style="fill:currentColor"':'')}</button></div></div>
   <div style="padding:4px 18px 0" class="stack">
-    ${!mine&&!isBiz&&l.status==='Available'&&invitedTo('me',l.id)?`<div class="card row" style="gap:10px;align-items:center;background:#C8F169;color:var(--ink);border:0">${I('check',20)}<span style="flex:1"><b style="display:block">${esc(b.name)} invited you to apply</b><span style="font-size:13px">Apply, or ignore this. Nothing happens if you ignore it.</span></span></div>`:''}
+    ${!mine&&!isBiz&&l.status==='Available'&&INVITES.some(i=>i.to==='me'&&i.job===l.id&&!i.declined)?`<div class="card row" style="gap:10px;align-items:center;background:#C8F169;color:var(--ink);border:0">${I('check',20)}<span style="flex:1"><b style="display:block">${esc(b.name)} invited you to apply</b><span style="font-size:13px;display:block">Apply, or ignore this. The business is not told.</span><button data-a="inviteDecline" data-id="${l.id}" style="font-size:13px;font-weight:700;text-decoration:underline;color:inherit;padding:6px 0 0">Not interested</button></span></div>`:''}
     <div><div class="eyebrow" style="color:var(--orange-text);font-weight:700">Job · ${esc(l.jobType)} · ${esc(l.area)}</div>
     <h1 class="hd" style="margin:6px 0 0;font-weight:700;font-size:28px;letter-spacing:-.8px;line-height:1.05">${esc(l.title)}</h1></div>
     <div class="card" style="padding:14px"><div class="hint">Pay</div><div class="hd" style="font-weight:700;font-size:32px;color:var(--accent-text)">${naira(l.price)}<span style="font-family:Inter;font-weight:500;font-size:14px;color:var(--muted)"> ${l.unit||''}</span></div></div>
@@ -171,7 +205,7 @@ SH.apply=s=>{const l=LISTINGS[s.id],b=bizOf(l);
   <div class="hint" style="margin:10px 2px">The business sees this profile, your state and your batch. It does not see your phone number or email.</div>
   ${fld('applyMsg','Short message',{area:true,opt:true,ph:'Why you are a good fit, in a sentence or two.',attrs:'maxlength="300"'})}
   <button class="btn lime block" data-a="sendApply" data-id="${s.id}">Send application</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Cancel</button>`;};
-A.sendApply=d=>{APPS.unshift({id:uid('a'),job:d.id,t:'me',status:'New',when:'Just now',msg:v('applyMsg')});closeSheet();toast('Application sent. You will be notified when the business responds.');};
+A.sendApply=d=>{APPS.unshift({id:uid('a'),job:d.id,t:'me',status:'New',when:'Just now',msg:v('applyMsg')});bizNotify(d.id,'file',`<b>${esc(S.me.name)}</b> applied for <b>${esc(LISTINGS[d.id].title)}</b>`,['bjob',d.id]);closeSheet();toast('Application sent. You will be notified when the business responds.');};
 
 // ---------- Corper: hiring profile ----------
 INIT.hiringProfile=p=>{S.draft={degree:S.me.degree,school:S.me.school,city:S.me.city||'',skills:(S.me.skills||[]).join(', '),availability:S.me.availability,from:p.t||'',jobId:p.id||''};};
@@ -193,16 +227,22 @@ A.saveHiring=()=>{S.errors={};let ok=need('degree','Add your degree or course.')
 };
 
 // ---------- Corper: my applications ----------
-SC.myApps=()=>{const a=APPS.filter(x=>x.t==='me');
-  return `${tb('My applications')}<div class="scroll"><div class="pad stack">
-  ${a.length?a.map(x=>{const l=LISTINGS[x.job],b=bizOf(l),th=THREADS.find(h=>h.who==='me'&&h.job===x.job);
-    return `<div class="card stack" style="gap:10px;padding:12px"><button class="row" data-a="openListing" data-id="${l.id}" style="gap:12px;text-align:left;width:100%">${bizAv(b,44)}<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(l.title)}</b><span class="hint">${esc(b.name)} · ${esc(x.when)}</span></span>${appTag(x.status)}</button>
-    <div class="row" style="gap:8px">${th?`<button class="btn sm lime" data-a="go" data-s="chat" data-id="${th.id}">${I('comment',16)}Open chat${th.unread?' · new':''}</button>`:'<span class="hint" style="flex:1">If the business wants to talk, it will message you here.</span>'}${x.status==='Hired'||x.status==='Not selected'?'':`<button class="btn sm dark" data-a="withdrawAsk" data-id="${x.id}">Withdraw</button>`}</div></div>`;}).join(''):empty('No applications yet','Find a job and tap Apply.',`<button class="btn sm lime" data-a="tab" data-t="jobs">See jobs</button>`)}
-  </div></div>`;};
+function progress(st){if(st==='Not selected')return '<span class="hint">Not selected this time.</span>';
+  const steps=['Applied','Shortlisted','Hired'],at=st==='Hired'?2:st==='Shortlisted'?1:0;
+  return `<div class="row" style="gap:6px" role="img" aria-label="Progress: ${steps[at]}">${steps.map((x,i)=>`<span style="flex:1;min-width:0"><span style="display:block;height:5px;border-radius:3px;background:${i<=at?'#C8F169':'var(--line)'}"></span><span class="hint" style="display:block;margin-top:4px;${i===at?'font-weight:700;color:var(--text)':''}">${x}</span></span>`).join('')}</div>`;}
+function similarJobs(l){const r=allJobs().filter(x=>x.id!==l.id&&x.status==='Available'&&!myApp(x.id)&&(x.jobType===l.jobType||x.state===l.state)).sort((a,b)=>((b.jobType===l.jobType)+(b.state===l.state))-((a.jobType===l.jobType)+(a.state===l.state))).slice(0,2);
+  return r.length?`<div class="sec">Similar open jobs</div>${r.map(jobCard).join('')}`:'';}
+function appRows(){const a=APPS.filter(x=>x.t==='me');
+  return a.length?a.map(x=>{const l=LISTINGS[x.job],b=bizOf(l),th=THREADS.find(h=>h.who==='me'&&h.job===x.job);
+    return `<div class="card stack" style="gap:10px;padding:12px"><button class="row" data-a="openListing" data-id="${l.id}" style="gap:12px;text-align:left;width:100%">${bizAv(b,44)}<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(l.title)}</b><span class="hint">${esc(b.name)} · ${esc(x.when)}</span></span>${x.changed?'<span class="tag oranges">Updated</span>':''}</button>
+    ${progress(x.status)}
+    <div class="row" style="gap:8px">${th?`<button class="btn sm lime" data-a="go" data-s="chat" data-id="${th.id}">${I('comment',16)}Open chat${th.unread?' · new':''}</button>`:'<span class="hint" style="flex:1">If the business wants to talk, it will message you here.</span>'}${x.status==='Hired'||x.status==='Not selected'?'':`<button class="btn sm dark" data-a="withdrawAsk" data-id="${x.id}">Withdraw</button>`}</div></div>${x.status==='Not selected'?similarJobs(l):''}`;}).join(''):empty('No applications yet','Find a job and tap Apply.','<button class="btn sm lime" data-a="seeJobs">See jobs</button>');}
+A.seeJobs=()=>{S.jobTab='All jobs';tabTo('jobs');};
+SC.myApps=()=>`${tb('My applications')}<div class="scroll"><div class="pad stack">${appRows()}</div></div>`;
 A.withdrawAsk=d=>sheet({type:'withdraw',id:d.id});
 SH.withdraw=s=>`<h2>Withdraw this application?</h2><p style="color:var(--soft);font-size:14px;margin:0 0 14px">The business will no longer see it. You can apply again while the job is open.</p>
   <button class="btn danger block" data-a="withdrawDo" data-id="${s.id}">Withdraw</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Keep it</button>`;
-A.withdrawDo=d=>{const i=APPS.findIndex(a=>a.id===d.id);if(i>-1)APPS.splice(i,1);closeSheet();toast('Application withdrawn');};
+A.withdrawDo=d=>{const i=APPS.findIndex(a=>a.id===d.id);if(i>-1){const j=APPS[i].job;APPS.splice(i,1);bizNotify(j,'x',`<b>${esc(S.me.name)}</b> withdrew from <b>${esc(LISTINGS[j].title)}</b>`,['bjob',j]);}closeSheet();toast('Application withdrawn');};
 
 // ---------- A business, as a corper sees it ----------
 SC.bizView=t=>{const b=BIZ[t.id],jobs=Object.values(LISTINGS).filter(l=>l.kind==='job'&&l.owner===b.id&&!l.deleted&&l.status==='Available');
@@ -216,29 +256,32 @@ SC.inbox=()=>{const th=myThreads(),biz=S.role==='business';
   return `${head}<div class="scroll"><div class="pad stack">
   <div class="hint">${biz?'You can message people who applied to your jobs. They can reply, but cannot start a chat.':'Only businesses you applied to can message you. You can reply.'}</div>
   ${th.length?th.map(h=>{const l=LISTINGS[h.job],other=biz?who(h.who):BIZ[h.biz],last=h.msgs[h.msgs.length-1];
-    return `<button class="card row" data-a="go" data-s="chat" data-id="${h.id}" style="gap:12px;text-align:left;width:100%;padding:12px">${av(other,46)}<span style="flex:1;min-width:0"><b style="display:flex;gap:6px;align-items:center">${esc(other.name)}${!biz&&h.unread?'<span class="dot" style="position:static"></span>':''}</b><span class="hint" style="display:block">${esc(l.title)}</span><span style="display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(last.t)}</span></span></button>`;}).join('')
+    return `<button class="card row" data-a="go" data-s="chat" data-id="${h.id}" style="gap:12px;text-align:left;width:100%;padding:12px">${av(other,46)}<span style="flex:1;min-width:0"><b style="display:flex;gap:6px;align-items:center">${esc(other.name)}${(biz?h.unreadBiz:h.unread)?'<span class="dot" style="position:static"></span>':''}</b><span class="hint" style="display:block">${esc(l.title)}</span><span style="display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(last.t)}</span></span></button>`;}).join('')
     :empty('No messages yet',biz?'Open an applicant and tap Message to start a chat.':'When a business you applied to messages you, it shows here.')}
   </div></div>${biz?bnav('binbox'):''}`;};
 SC.binbox=SC.inbox;
 // Links in messages open through the existing link warning.
 const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|\b[a-z0-9-]+\.(?:com|ng|xyz|top|co|ly|io|org|net|me)\b[^\s<]*)/gi,u=>`<button type="button" data-a="openLink" data-v="${u}" style="text-decoration:underline;color:inherit;font:inherit;display:inline;padding:0;text-align:left">${u}</button>`);
 SC.chat=t=>{const h=THREADS.find(x=>x.id===t.id),biz=S.role==='business';if(!h)return unavailable('chat');
-  const l=LISTINGS[h.job],other=biz?who(h.who):BIZ[h.biz];if(!biz)h.unread=false;
+  const l=LISTINGS[h.job],other=biz?who(h.who):BIZ[h.biz];if(biz)h.unreadBiz=false;else h.unread=false;
   const mineSide=biz?'biz':'corper',lock=chatLock(h);
   return `${tb(esc(other.name),{right:`<button class="ib" data-a="chatMenu" data-id="${h.id}" aria-label="Report or block">${I('flag')}</button>`})}
-  <div class="scroll" style="padding-bottom:90px"><div class="pad stack" style="gap:10px">
+  <div class="scroll" style="padding-bottom:${biz&&!lock?140:90}px"><div class="pad stack" style="gap:10px">
     <div class="card" style="font-size:13px;color:var(--soft);background:transparent;border:1px dashed var(--line3)">Chat about <b>${esc(l.title)}</b>. It is only between you and ${biz?'this applicant':'this business'}. ${biz?'':'Businesses start chats. You can reply.'} Text only. Messages are deleted 90 days after the last one.</div>
     ${h.msgs.length?'':'<div class="hint" style="text-align:center">No messages yet. Say hello.</div>'}
     ${h.msgs.map(m=>`<div style="display:flex;justify-content:${m.f===mineSide?'flex-end':'flex-start'}"><div style="max-width:80%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.45;word-break:break-word;${m.f===mineSide?'background:#C8F169;color:var(--ink)':'background:var(--raised)'}">${linkify(m.t)}<div style="font-size:11px;opacity:.6;margin-top:4px">${esc(m.time)}</div></div></div>`).join('')}
     ${lock?`<div class="card" style="font-size:13px;text-align:center;color:var(--soft)">${esc(lock)}</div>`:''}
   </div></div>
-  ${lock?'':`<div class="bottombar"><div class="row" style="gap:8px"><label for="f-chatMsg" class="vh">Message</label><input class="inp" id="f-chatMsg" data-k="chatMsg" value="${esc(S.draft.chatMsg||'')}" placeholder="Write a message" maxlength="1000" data-enter="sendChat" data-id="${h.id}" style="flex:1"><button class="btn lime" data-a="sendChat" data-id="${h.id}" aria-label="Send">${I('send',18)}</button></div></div>`}`;};
+  ${lock?'':`<div class="bottombar">${biz?`<div class="chips" style="padding:0 0 8px">${QUICK.map((q,i)=>`<button class="chip" data-a="quickReply" data-v="${i}">${q}</button>`).join('')}</div>`:''}<div class="row" style="gap:8px"><label for="f-chatMsg" class="vh">Message</label><input class="inp" id="f-chatMsg" data-k="chatMsg" value="${esc(S.draft.chatMsg||'')}" placeholder="Write a message" maxlength="1000" data-enter="sendChat" data-id="${h.id}" style="flex:1"><button class="btn lime" data-a="sendChat" data-id="${h.id}" aria-label="Send">${I('send',18)}</button></div></div>`}`;};
+const QUICK=['Are you free for a short call this week?','When can you start?','Can you share samples of your work?','Thank you. We will get back to you soon.'];
+A.quickReply=d=>{S.draft.chatMsg=QUICK[Number(d.v)];S.focus='f-chatMsg';render();};
 A.sendChat=d=>{const h=THREADS.find(x=>x.id===d.id),m=(S.draft.chatMsg||'').trim();if(!h||!m)return;
   if(chatLock(h))return toast('This chat is read-only.');
   if(m.length>1000)return toast('Messages can be up to 1,000 characters.');
   const biz=S.role==='business';
   h.msgs.push({f:biz?'biz':'corper',t:m,time:'Now'});S.draft.chatMsg='';S.focus='f-chatMsg';
   if(biz&&h.who==='me'){h.unread=true;jobNotify(`<b>${esc(S.biz.name)}</b> sent you a message about <b>${esc(LISTINGS[h.job].title)}</b>`,['chat',h.id]);}
+  if(!biz){h.unreadBiz=true;bizNotify(h.job,'comment',`<b>${esc(S.me.name)}</b> replied about <b>${esc(LISTINGS[h.job].title)}</b>`,['chat',h.id]);}
   render();};
 A.chatMenu=d=>sheet({type:'chatMenu',id:d.id});
 SH.chatMenu=s=>`<div class="list">${li({icon:'flag',title:'Report this chat',sub:'Staff can read a reported chat. This is recorded.',a:'chatReport',data:`data-id="${s.id}"`})}${li({icon:'ban',title:'Block',sub:'This ends the chat for both of you.',a:'chatBlock',data:`data-id="${s.id}"`})}</div>`;
@@ -270,11 +313,22 @@ A.bizDemo=()=>{S.bizState='approved';S.role='business';S.biz=BIZ[MYBIZ];S.stack=
 A.restart=()=>{S.role='corper';S.biz=null;S.stack=[{s:'welcome'}];S.sheet=null;render();};
 
 // ---------- Business: my jobs ----------
+// Shared by the desktop right panel and the "My jobs" screen on smaller widths.
+function hiringStats(){const mine=new Set(bizJobs().map(l=>l.id)),all=APPS.filter(a=>mine.has(a.job)),n=s=>all.filter(a=>a.status===s).length;
+  const stat=(num,lab)=>`<button data-a="statGo" data-v="${lab}" style="flex:1;text-align:center;padding:4px 0;border-radius:12px"><b class="hd" style="display:block;font-size:24px">${num}</b><span class="hint">${lab}</span></button>`;
+  return `<div class="row" style="gap:4px">${stat(openBizJobs().length+'/'+FREE_JOBS,'Open jobs')}${stat(n('New'),'New')}${stat(n('Shortlisted'),'Shortlisted')}${stat(n('Hired'),'Hired')}</div>`;}
+A.statGo=d=>{if(d.v==='Open jobs'){tabTo('bjobs');return;}S.bizFilter=d.v;S.bizJobFilter='All';tabTo('bapplicants');};
+const bell=()=>{const n=BNOTIF.filter(x=>!x.read).length;return `<button class="ib" style="position:relative" data-a="go" data-s="bnotifs" aria-label="Notifications${n?', '+n+' unread':''}">${I('bell')}${badge(n)}</button>`;};
+SC.bnotifs=()=>`${tb('Notifications',{right:'<button class="btn sm dark" data-a="bizReadAll">Mark all read</button>'})}<div class="scroll"><div class="pad stack">${BNOTIF.length?`<div class="list">${BNOTIF.map(n=>`<button class="li" data-a="bizOpenNotif" data-id="${n.id}" style="${n.read?'':'background:var(--unread)'}"><span class="ico">${I(n.icon,18)}</span><span class="t"><span style="color:var(--text);font-size:14px;line-height:1.4">${n.text}</span><span>${n.time}</span></span></button>`).join('')}</div>`:empty('You’re all caught up','')}</div></div>`;
+A.bizReadAll=()=>{BNOTIF.forEach(n=>n.read=true);render();};
+A.bizOpenNotif=d=>{const n=BNOTIF.find(x=>x.id===d.id);if(!n)return;n.read=true;go(n.go[0],{id:n.go[1]});};
 SC.bjobs=()=>{const jobs=bizJobs(),open=openBizJobs().length,full=open>=FREE_JOBS;
-  return `${tb('My jobs',{back:false})}<div class="scroll"><div class="pad stack">
+  return `${tb('My jobs',{back:false,right:bell()})}<div class="scroll"><div class="pad stack">
   ${bizOn()?'':suspBanner()}
+  <style>@media (min-width:1100px){#view .bstats{display:none}}</style>
+  <div class="card bstats"><div class="hd" style="font-weight:700;font-size:17px;margin-bottom:10px">Your hiring</div>${hiringStats()}</div>
   <div class="card row" style="gap:12px;align-items:center"><span style="flex:1"><b style="display:block">${open} of ${FREE_JOBS} free open jobs used</b><span class="hint">${full?'Close a job to post another.':'Jobs go live straight away. Scam phrases are checked.'}</span></span><button class="btn lime sm" data-a="bizPost" ${full||!bizOn()?'disabled':''}>${I('plus',16)}Post a job</button></div>
-  ${jobs.length?jobs.map(l=>`<button class="card stack" data-a="go" data-s="bjob" data-id="${l.id}" style="gap:6px;text-align:left;width:100%;padding:12px"><span class="row" style="gap:6px"><span class="tag orange">${esc(l.jobType)}</span><span class="tag ${l.status==='Available'?'lime':'line'}">${l.status==='Available'?'Open':l.status}</span></span><b style="font-size:16px">${esc(l.title)}</b><span class="hint">${naira(l.price)} ${esc(l.unit||'')} · ${esc(l.area)}, ${esc(l.state)} · ${esc(l.closes||'')}</span><span style="font-size:13px;color:var(--accent-text);font-weight:600">${appsFor(l.id).length} applicant${appsFor(l.id).length===1?'':'s'}</span></button>`).join(''):empty('No jobs yet','Post your first job. Corpers can apply straight away.')}
+  ${jobs.length?jobs.map(l=>`<button class="card stack" data-a="go" data-s="bjob" data-id="${l.id}" style="gap:6px;text-align:left;width:100%;padding:12px"><span class="row" style="gap:6px"><span class="tag orange">${esc(l.jobType)}</span><span class="tag ${l.status==='Available'?'lime':'line'}">${l.status==='Available'?'Open':l.status}</span></span><b style="font-size:16px">${esc(l.title)}</b><span class="hint">${naira(l.price)} ${esc(l.unit||'')} · ${esc(l.area)}, ${esc(l.state)} · ${esc(l.closes||'')}</span><span style="font-size:13px;color:var(--accent-text);font-weight:600">${appsFor(l.id).length} applicant${appsFor(l.id).length===1?'':'s'}${appsFor(l.id).some(a=>a.status==='New')?` · <span style="color:var(--orange-text)">${appsFor(l.id).filter(a=>a.status==='New').length} new</span>`:''}</span></button>`).join(''):empty('No jobs yet','Post your first job. Corpers can apply straight away.')}
   </div></div>${bnav('bjobs')}`;};
 A.bizPost=()=>{if(!bizOn())return toast('Your business is suspended. You cannot post jobs.');go('bpost');};
 A.bizEdit=d=>{if(!bizOn())return toast('Your business is suspended.');go('bpost',{id:d.id});};
@@ -292,39 +346,73 @@ SC.bpost=()=>`${tb(S.draft.editId?'Edit job':'Post a job',{close:true})}
     ${fld('closes','Applications close',{type:'date',attrs:`min="${iso(0)}" max="${iso(60)}"`,hint:'Up to 60 days from today. The job closes by itself on this date.'})}
     ${fld('desc','Description',{area:true,ph:'What the work is, hours, what you need from a corper.'})}
     <div class="card row" style="background:transparent;border:1px solid #FF8A3D;font-size:13px;align-items:flex-start">${I('shield',18,'style="color:var(--orange-text);margin-top:1px"')}<span>Never ask applicants to pay. Jobs that charge fees to apply are removed, and the business can be suspended.</span></div>
-  </div></div><div class="bottombar"><button class="btn lime block" data-a="bizPublish">${S.draft.editId?'Save changes':'Publish job'}</button></div>`;
-A.bizPublish=()=>{S.errors={};const eid=S.draft.editId;
-  if(!bizOn())return toast('Your business is suspended.');
-  let ok=need('title','Enter a job title.');ok=need('price','Enter the pay.',x=>Number(x)>0)&&ok;ok=need('area','Enter the area or town.')&&ok;ok=need('closes','Pick a closing date within 60 days.',x=>x>=iso(0)&&x<=iso(60))&&ok;ok=need('desc','Describe the job.',x=>x.length>=20)&&ok;
+  </div></div><div class="bottombar"><div class="row" style="gap:8px"><button class="btn dark" data-a="bizPreview">${I('eye',18)}Preview</button><button class="btn lime" style="flex:1" data-a="bizPublish">${S.draft.editId?'Save changes':'Publish job'}</button></div></div>`;
+function validJob(){S.errors={};let ok=need('title','Enter a job title.');ok=need('price','Enter the pay.',x=>Number(x)>0)&&ok;ok=need('area','Enter the area or town.')&&ok;ok=need('closes','Pick a closing date within 60 days.',x=>x>=iso(0)&&x<=iso(60))&&ok;ok=need('desc','Describe the job.',x=>x.length>=20)&&ok;
   if(/(registration|application|processing)\s+fee|pay to apply|send deposit/i.test(v('title')+' '+v('desc'))){S.errors.desc='This looks like it asks applicants to pay. Remove that and try again.';ok=false;}
+  return ok;}
+A.bizPreview=()=>{if(!validJob()){render();toast('Fix the marked fields to preview.');return;}sheet({type:'jobPreview'});};
+SH.jobPreview=()=>`<h2>As corpers will see it</h2><div class="card stack" style="gap:8px;background:var(--raised)"><span class="row" style="gap:6px"><span class="tag orange">${esc(S.draft.jobType)}</span></span><b class="hd" style="font-size:22px">${esc(v('title'))}</b><span class="hint">${esc(S.biz.name)} · ${esc(v('area'))}, ${esc(S.draft.state)}</span><b class="hd" style="font-size:26px;color:var(--accent-text)">${naira(Number(v('price')))} <span class="hint">${esc(S.draft.period)}</span></b><span class="hint">Closes ${fmtDay(v('closes'))}</span><p style="margin:0;font-size:14px;line-height:1.5;color:var(--soft);white-space:pre-wrap">${esc(v('desc'))}</p></div><button class="btn lime block" style="margin-top:14px" data-a="bizPublish">${S.draft.editId?'Save changes':'Publish job'}</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Keep editing</button>`;
+A.bizPublish=()=>{const eid=S.draft.editId;
+  if(!bizOn())return toast('Your business is suspended.');
+  const ok=validJob();
   if(!eid&&openBizJobs().length>=FREE_JOBS){toast('You already have 3 open jobs. Close one first.');return;}
-  if(!ok)return render();
+  if(!ok){S.sheet=null;return render();}
   const f={title:v('title'),jobType:S.draft.jobType,price:Number(v('price')),unit:S.draft.period,area:v('area'),state:S.draft.state,closesIso:v('closes'),closes:'Closes '+fmtDay(v('closes')),desc:v('desc')};
   if(eid){Object.assign(LISTINGS[eid],f);back();toast('Job updated.');return;}
-  const id=uid('job');LISTINGS[id]={id,kind:'job',status:'Available',likes:0,saved:false,liked:false,color:'#2B343B',fees:[],contact:{wa:false,call:false},company:S.biz.name,owner:S.biz.id,date:'Just now',...f};
+  const id=uid('job');LISTINGS[id]={id,kind:'job',status:'Available',likes:0,saved:false,liked:false,color:'#2B343B',fees:[],contact:{wa:false,call:false},company:S.biz.name,owner:S.biz.id,date:'Just now',at:Date.now(),...f};
   back();toast('Job published. Corpers can apply now.');};
 
 // ---------- Business: one job and its applicants ----------
-function applicantCard(a,showJob){const p=who(a.t),l=LISTINGS[a.job],fin=a.status==='Hired'||a.status==='Not selected';
-  return `<div class="card stack" style="gap:10px;padding:12px"><div class="row" style="gap:12px;align-items:center">${av(p,46)}<span style="flex:1;min-width:0"><b style="display:flex;gap:5px;align-items:center">${esc(p.name)}</b><span class="hint">${esc(p.degree)} · ${esc(p.school)}</span>${showJob?`<span class="hint" style="display:block">For: ${esc(l.title)}</span>`:''}</span>${appTag(a.status)}</div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${p.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}<span class="tag grey">${esc(p.state)}</span><span class="tag grey">${esc(shortBatch(p.batch))}</span></div>
+const isFinal=a=>a.status==='Hired'||a.status==='Not selected';
+const statusBtn=(a,x,label=x)=>`<button class="btn sm ${a.status===x?'lime':'dark'}" data-a="setAppStatus" data-id="${a.id}" data-v="${x}" aria-pressed="${a.status===x}" ${isFinal(a)&&a.status!==x?'disabled':''}>${label}</button>`;
+const msgBtn=a=>a.status==='Not selected'?'<span class="hint" style="align-self:center">Chat closed</span>':`<button class="btn sm outline" data-a="bizMessage" data-id="${a.id}">${I('comment',16)}Message</button>`;
+function applicantCard(a,showJob){const p=who(a.t),l=LISTINGS[a.job];
+  return `<div class="card stack" style="gap:10px;padding:12px"><button class="row" data-a="appView" data-id="${a.id}" style="gap:12px;align-items:center;text-align:left;width:100%">${av(p,46)}<span style="flex:1;min-width:0"><b style="display:block">${esc(p.name)}</b><span class="hint" style="display:block">${esc(p.degree)} · ${esc(p.school)}</span>${showJob?`<span class="hint" style="display:block">For: ${esc(l.title)}</span>`:''}</span>${appTag(a.status)}${chev}</button>
     ${a.msg?`<p style="margin:0;font-size:14px;line-height:1.45;color:var(--soft)">“${esc(a.msg)}”</p>`:''}
-    <div class="row" style="gap:6px;flex-wrap:wrap">${STATUSES_APP.filter(x=>x!=='New').map(x=>`<button class="btn sm ${a.status===x?'lime':'dark'}" data-a="setAppStatus" data-id="${a.id}" data-v="${x}" aria-pressed="${a.status===x}" ${fin&&a.status!==x?'disabled':''}>${x==='Not selected'?'Not selected':x}</button>`).join('')}${a.status==='Not selected'?'<span class="hint" style="align-self:center">Chat closed</span>':`<button class="btn sm outline" data-a="bizMessage" data-id="${a.id}">${I('comment',16)}Message</button>`}</div>
-    ${fin?'<span class="hint">'+a.status+' is final and cannot be changed.</span>':''}
+    ${a.note?`<span class="hint">Your note: ${esc(a.note)}</span>`:''}
+    <div class="row" style="gap:6px;flex-wrap:wrap">${isFinal(a)?'':statusBtn(a,'Shortlisted',a.status==='Shortlisted'?'Shortlisted':'Shortlist')}${msgBtn(a)}<button class="btn sm dark" data-a="appView" data-id="${a.id}">Details</button></div>
     <span class="hint">Applied ${esc(a.when)}</span></div>`;
 }
+A.appView=d=>{const a=APPS.find(x=>x.id===d.id);if(!a)return;S.draft.bnote=a.note||'';sheet({type:'appView',id:a.id});};
+SH.appView=s=>{const a=APPS.find(x=>x.id===s.id),p=who(a.t),l=LISTINGS[a.job];
+  return `<div class="row" style="gap:12px;align-items:center">${av(p,56)}<span style="flex:1;min-width:0"><b class="hd" style="font-size:20px;display:block">${esc(p.name)}</b><span class="hint">For: ${esc(l.title)} · ${esc(a.when)}</span></span>${appTag(a.status)}</div>
+  <div class="list" style="margin-top:12px">${li({icon:'book',title:esc(p.degree),sub:'Degree'})}${li({icon:'building',title:esc(p.school),sub:'School'})}${li({icon:'mappin',title:`${p.city?esc(p.city)+', ':''}${esc(p.state)}`,sub:esc(shortBatch(p.batch))})}${li({icon:'clock',title:esc(availOf(p)),sub:'Availability'})}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0">${p.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}</div>
+  ${a.msg?`<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--soft)">“${esc(a.msg)}”</p>`:''}
+  <div class="row" style="gap:6px;flex-wrap:wrap">${STATUSES_APP.filter(x=>x!=='New').map(x=>statusBtn(a,x)).join('')}${msgBtn(a)}</div>
+  ${isFinal(a)?`<div class="hint" style="margin-top:6px">${a.status} is final and cannot be changed.</div>`:''}
+  <div style="margin-top:14px">${fld('bnote','Private note',{area:true,opt:true,ph:'Only your business sees this.',attrs:'maxlength="300"'})}</div>
+  <button class="btn lime block" style="margin-top:10px" data-a="saveNoteApp" data-id="${a.id}">Save note</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Close</button>`;};
+A.saveNoteApp=d=>{const a=APPS.find(x=>x.id===d.id);if(!a)return;a.note=v('bnote');closeSheet();toast('Note saved');};
+
 SC.bjob=t=>{const l=LISTINGS[t.id],a=appsFor(l.id);
   return `${tb('Job')}<div class="scroll"><div class="pad stack">
   <div class="card stack" style="gap:6px"><span class="row" style="gap:6px"><span class="tag orange">${esc(l.jobType)}</span><span class="tag ${l.status==='Available'?'lime':'line'}">${l.status==='Available'?'Open':l.status}</span></span><b class="hd" style="font-size:22px">${esc(l.title)}</b><span class="hint">${naira(l.price)} ${esc(l.unit||'')} · ${esc(l.area)}, ${esc(l.state)} · ${esc(l.closes||'')}</span>
     <div class="row" style="gap:8px;margin-top:6px"><button class="btn sm dark" data-a="openListing" data-id="${l.id}">View as corpers see it</button><button class="btn sm dark" data-a="bizEdit" data-id="${l.id}">Edit</button></div>
-    <div class="row" style="gap:8px">${l.status==='Available'?`<button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Filled">Mark as filled</button><button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Closed">Close job</button>`:`<button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Available">Reopen job</button>`}</div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${l.status==='Available'?`<button class="btn sm outline" data-a="bizExtend" data-id="${l.id}">Extend 2 weeks</button><button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Filled">Mark as filled</button><button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Closed">Close job</button>`:`<button class="btn sm outline" data-a="bizSetJob" data-id="${l.id}" data-v="Available">Reopen job</button><button class="btn sm outline" data-a="bizRepost" data-id="${l.id}">Post again</button>`}</div></div>
   <div class="sec">Applicants · ${a.length}</div>${a.length?a.map(x=>applicantCard(x,false)).join(''):empty('No applicants yet','They show here as corpers apply.')}</div></div>`;};
 A.bizSetJob=d=>{const l=LISTINGS[d.id];if(!bizOn())return toast('Your business is suspended.');
   if(d.v==='Available'){if(openBizJobs().length>=FREE_JOBS)return toast('You already have 3 open jobs. Close one first.');
     if(l.closesIso&&l.closesIso<iso(0))return toast('The closing date has passed. Edit the job and pick a new date first.');
     l.status='Available';toast('Job reopened');}
-  else{l.status=d.v;toast(d.v==='Filled'?'Marked as filled. No new applications.':'Job closed. No new applications.');}
+  else{sheet({type:'endJob',id:l.id,v:d.v,hired:[],rest:true});return;}
   render();};
+const waiting=job=>appsFor(job).filter(a=>!isFinal(a));
+SH.endJob=s=>{const l=LISTINGS[s.id],w=waiting(s.id),filled=s.v==='Filled',left=w.length-s.hired.length;
+  const opt=(on,title,sub,a,data)=>`<button class="li" data-a="${a}" ${data} role="switch" aria-checked="${on}"><span class="t"><b>${title}</b><span>${sub}</span></span><span class="sw ${on?'on':''}" aria-hidden="true"></span></button>`;
+  return `<h2>${filled?'Mark as filled':'Close job'}</h2><p class="hint" style="margin:0 0 12px">${esc(l.title)}. No new applications after this.</p>
+  ${filled&&w.length?`<div class="sec">Who got the job?</div><div class="list">${w.map(a=>opt(s.hired.includes(a.id),esc(who(a.t).name),a.status,'endPick',`data-id="${a.id}"`)).join('')}</div>`:''}
+  ${left>0?`<div class="list" style="margin-top:10px">${opt(s.rest,`Mark the other ${left} as not selected`,'Final. Their chats close. They are notified.','endRest','')}</div>`:''}
+  <button class="btn lime block" style="margin-top:14px" data-a="endDo">${filled?'Mark as filled':'Close job'}</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Cancel</button>`;};
+A.endPick=d=>{const h=S.sheet.hired,i=h.indexOf(d.id);if(i>-1)h.splice(i,1);else h.push(d.id);render();};
+A.endRest=()=>{S.sheet.rest=!S.sheet.rest;render();};
+A.endDo=()=>{const s=S.sheet,l=LISTINGS[s.id];if(!bizOn())return toast('Your business is suspended.');
+  waiting(s.id).forEach(a=>{if(s.hired.includes(a.id))setStatus(a,'Hired');else if(s.rest)setStatus(a,'Not selected');});
+  l.status=s.v;closeSheet();toast(s.v==='Filled'?'Marked as filled. No new applications.':'Job closed. No new applications.');};
+A.bizExtend=d=>{if(!bizOn())return toast('Your business is suspended.');const l=LISTINGS[d.id],from=new Date((l.closesIso&&l.closesIso>iso(0)?l.closesIso:iso(0))+'T12:00Z');from.setUTCDate(from.getUTCDate()+14);
+  let to=from.toISOString().slice(0,10);if(to>iso(60))to=iso(60);if(to===l.closesIso)return toast('This job already runs the full 60 days.');
+  l.closesIso=to;l.closes='Closes '+fmtDay(to);render();toast('Extended. '+l.closes+'.');};
+A.bizRepost=d=>{if(!bizOn())return toast('Your business is suspended. You cannot post jobs.');go('bpost',{id:d.id});delete S.draft.editId;S.draft.closes='';S.stack[S.stack.length-1]={s:'bpost'};render();};
 // Business account states (11a.3): pending, approved, rejected, suspended. Demo switches only.
 SC.bizRejected=()=>`<div class="scroll nonav" style="padding:40px 20px"><div class="stack" style="gap:16px;align-items:center;text-align:center">
   <span class="av" style="width:64px;height:64px;border-radius:20px;background:#FF8A3D">${I('x',30)}</span>
@@ -338,16 +426,20 @@ A.bizDemoState=d=>{
   if(d.v==='rejected'){S.role='business';S.biz=BIZ[MYBIZ];S.bizState='rejected';S.stack=[{s:'bizRejected'}];S.sheet=null;render();return;}
   if(d.v==='suspended'){S.bizState='suspended';bizJobs().forEach(l=>{if(l.status==='Available'){l.status='Closed';l.susp=true;}});render();toast('Suspended. Open jobs were closed and chats are read-only.');return;}
   S.bizState='approved';bizJobs().forEach(l=>{if(l.susp){l.status='Available';l.susp=false;}});render();toast('Suspension lifted. Jobs are open again.');};
-SC.bapplicants=()=>{const mine=new Set(bizJobs().map(l=>l.id)),all=APPS.filter(a=>mine.has(a.job)),f=S.bizFilter,list=f==='All'?all:all.filter(a=>a.status===f);
-  return `${tb('Applicants',{back:false})}<div class="scroll">${bizOn()?'':`<div class="pad">${suspBanner()}</div>`}<div class="pad stack" style="padding-bottom:6px">${chips(['All',...STATUSES_APP],f,'bizFilter')}</div><div class="pad stack">${list.length?list.map(a=>applicantCard(a,true)).join(''):empty('Nobody here','Applicants show up as corpers apply to your jobs.')}</div></div>${bnav('bapplicants')}`;};
+A.bizJobFilter=d=>{S.bizJobFilter=d.v;render();};
+SC.bapplicants=()=>{const jobs=bizJobs(),j=jobs.some(l=>l.id===S.bizJobFilter)?S.bizJobFilter:'All',all=bizApps().filter(a=>j==='All'||a.job===j),f=S.bizFilter,list=f==='All'?all:all.filter(a=>a.status===f);
+  const jobChip=(id,t)=>`<button class="chip ${j===id?'on':''}" data-a="bizJobFilter" data-v="${id}" aria-pressed="${j===id}">${esc(t)}</button>`;
+  return `${tb('Applicants',{back:false})}<div class="scroll">${bizOn()?'':`<div class="pad">${suspBanner()}</div>`}<div class="chips" style="padding-bottom:4px">${jobChip('All','All jobs')}${jobs.map(l=>jobChip(l.id,l.title)).join('')}</div><div class="pad stack" style="padding-bottom:6px">${chips(['All',...STATUSES_APP],f,'bizFilter')}</div><div class="pad stack">${list.length?list.map(a=>applicantCard(a,true)).join(''):empty('Nobody here','Applicants show up as corpers apply to your jobs.')}</div></div>${bnav('bapplicants')}`;};
 A.bizFilter=d=>{S.bizFilter=d.v;render();};
 A.setAppStatus=d=>{const a=APPS.find(x=>x.id===d.id);if(!a)return;
   if(!bizOn())return toast('Your business is suspended.');
   if(a.status===d.v)return;
-  if(a.status==='Not selected'||a.status==='Hired')return toast(a.status+' is final and cannot be changed.');
-  a.status=d.v;
-  if(a.t==='me')jobNotify(`<b>${esc(S.biz.name)}</b> marked your application for <b>${esc(LISTINGS[a.job].title)}</b> as ${d.v.toLowerCase()}`,['myApps','']);
-  render();toast(`Marked ${d.v.toLowerCase()}. The corper is notified.`);};
+  if(isFinal(a))return toast(a.status+' is final and cannot be changed.');
+  if(d.v==='Hired'||d.v==='Not selected'){sheet({type:'confirm',title:`Mark ${esc(who(a.t).name)} as ${d.v.toLowerCase()}?`,body:`This is final and cannot be changed.${d.v==='Not selected'?' The chat closes.':''} The corper is notified.`,cta:`Yes, mark ${d.v.toLowerCase()}`,act:'setAppStatusDo',id:a.id,v:d.v,danger:d.v==='Not selected'});return;}
+  setStatus(a,d.v);render();toast(`Marked ${d.v.toLowerCase()}. The corper is notified.`);};
+function setStatus(a,st){a.status=st;if(a.t==='me')a.changed=true;
+  if(a.t==='me')jobNotify(`<b>${esc(S.biz.name)}</b> marked your application for <b>${esc(LISTINGS[a.job].title)}</b> as ${st.toLowerCase()}`,['myApps','']);}
+A.setAppStatusDo=d=>{const a=APPS.find(x=>x.id===d.id);if(!a||!bizOn()||isFinal(a))return closeSheet();setStatus(a,d.v);closeSheet();toast(`Marked ${d.v.toLowerCase()}. The corper is notified.`);};
 A.bizMessage=d=>{const a=APPS.find(x=>x.id===d.id);if(!bizOn())return toast('Your business is suspended. You cannot send messages.');if(a.status==='Not selected')return toast('This application was not selected. You cannot start a chat.');let h=THREADS.find(x=>x.biz===S.biz.id&&x.who===a.t&&x.job===a.job);
   if(!h){h={id:uid('th'),biz:S.biz.id,who:a.t,job:a.job,unread:true,msgs:[]};THREADS.push(h);}go('chat',{id:h.id});};
 
@@ -364,9 +456,13 @@ SC.btalent=()=>{const r=talentMatches();
     <div class="row" style="gap:8px"><button class="btn lime" style="flex:1" data-a="talentSearch">${I('search',18)}Search</button><button class="btn dark" data-a="talentClear">Clear</button></div></div>
   <div class="hint">${S.me.open&&hasHiring()?'Demo: you turned on Open to work as a corper, so you appear in these results too. Invite yourself to see the corper side.':'Demo tip: turn on Open to work as a corper and you appear here too.'}</div>
   <div class="hint">Only corpers who turned on “Open to work” appear. You see limited details. Invite them to apply, and you can chat once they do.</div>
+  ${invitedList()}
   <div class="sec">${r.length} corper${r.length===1?'':'s'} found</div>
   ${r.length?r.map(talentCard).join(''):empty('No match','Try fewer words, or a nearby place.')}</div></div>${bnav('btalent')}`;};
-function talentCard(t){return `<button class="card stack" data-a="talentView" data-id="${t.id}" style="gap:8px;text-align:left;width:100%;padding:12px"><span class="row" style="gap:12px;align-items:center">${av(t,46)}<span style="flex:1;min-width:0"><b style="display:block">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.degree)} · ${esc(t.school)}</span></span>${S.invited.has(t.id)?'<span class="tag lime">Invited</span>':''}</span><span class="row" style="gap:6px;flex-wrap:wrap">${t.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}<span class="tag grey">${esc(t.city)}, ${esc(t.state)}</span></span></button>`;}
+function invitedList(){const iv=INVITES.filter(i=>i.biz===S.biz.id&&findTalent(i.to));if(!iv.length)return '';
+  return `<div class="sec">Invited · ${iv.length}</div><div class="list">${iv.map(i=>{const a=APPS.find(x=>x.t===i.to&&x.job===i.job),t=findTalent(i.to);
+    return li({icon:'send',title:esc(a?t.name:lastInitial(t.name)),sub:`${esc(LISTINGS[i.job].title)} · ${esc(i.when)}`,right:`<span class="tag ${a?'lime':'line'}">${a?'Applied':'Waiting'}</span>`,a:a?'appView':'talentView',data:`data-id="${a?a.id:i.to}"`});}).join('')}</div>`;}
+function talentCard(t){return `<button class="card stack" data-a="talentView" data-id="${t.id}" style="gap:8px;text-align:left;width:100%;padding:12px"><span class="row" style="gap:12px;align-items:center">${av(t,46)}<span style="flex:1;min-width:0"><b style="display:block">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.degree)} · ${esc(t.school)}</span></span>${INVITES.some(i=>i.to===t.id&&i.biz===S.biz.id)?'<span class="tag lime">Invited</span>':''}</span><span class="row" style="gap:6px;flex-wrap:wrap">${t.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}<span class="tag grey">${esc(t.city)}, ${esc(t.state)}</span></span></button>`;}
 A.talentSearch=()=>{if(!bizOn())return toast('Your business is suspended. You cannot search.');S.talentQ={deg:v('tdeg'),school:v('tschool'),skill:v('tskill'),where:v('twhere')};render();};
 A.talentClear=()=>{S.talentQ={deg:'',school:'',skill:'',where:''};INIT.btalent();render();};
 A.talentView=d=>sheet({type:'talentView',id:d.id});
@@ -416,11 +512,9 @@ renderRail=function(){
   if(S.role!=='business'||!S.biz)return _rail.apply(this,arguments);
   const r=document.getElementById('rail');if(!r)return;
   if(!document.querySelector('#view .nav')){r.innerHTML='';return;}
-  const mine=new Set(bizJobs().map(l=>l.id)),all=APPS.filter(a=>mine.has(a.job)),n=s=>all.filter(a=>a.status===s).length;
-  const stat=(num,lab)=>`<div style="flex:1;text-align:center"><b class="hd" style="display:block;font-size:24px">${num}</b><span class="hint">${lab}</span></div>`;
   const act=(ic,t,a,d='')=>`<button class="rl" data-a="${a}" ${d} style="display:flex;gap:10px;align-items:center;width:100%;padding:8px 0;text-align:left">${I(ic,18)}<span style="flex:1;font-weight:600">${t}</span></button>`;
   r.innerHTML=`<div class="card"><div class="hd" style="font-weight:700;font-size:17px;margin-bottom:10px">Your hiring</div>
-    <div class="row" style="gap:4px">${stat(openBizJobs().length+'/'+FREE_JOBS,'Open jobs')}${stat(n('New'),'New')}${stat(n('Shortlisted'),'Shortlisted')}${stat(n('Hired'),'Hired')}</div></div>
+    ${hiringStats()}</div>
   <div class="card"><div class="hd" style="font-weight:700;font-size:17px;margin-bottom:4px">Quick actions</div>
     ${act('plus','Post a job','bizPost')}${act('search','Find talent','tab','data-t="btalent"')}${act('file','Review applicants','tab','data-t="bapplicants"')}${act('comment','Open chats','tab','data-t="binbox"')}</div>
   <div class="card"><div class="hd" style="font-weight:700;font-size:17px;margin-bottom:6px">Hiring rules</div>

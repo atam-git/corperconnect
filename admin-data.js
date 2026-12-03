@@ -95,7 +95,16 @@ const MEMBERS=[
  M('m28','Femi Coker','femi.coker','m14','Lagos','Batch B 2025','Completed','VERIFIED','ACTIVE','1 year ago',160,0,'femi@example.com')
 ];
 MEMBERS.find(m=>m.id==='m25').sanctions.push({type:'SUSPEND',reason:'Confirmed pay-to-apply scam',by:'Chidi Musa',when:'6 weeks ago'});
-const member=id=>MEMBERS.find(m=>m.id===id);
+const member=id=>MEMBERS.find(m=>m.id===id)||bizOwner(id);
+// A business can own jobs, be reported and appeal. This gives it the same shape as a member for those screens.
+function bizOwner(id){const b=BIZREQ.find(x=>x.id===id);if(!b)return undefined;
+  return b.as||(b.as={id:b.id,isBiz:true,name:b.name,username:'business',photo:null,state:b.state,sanctions:[],
+    get ver(){return b.status;},get reports(){return REPORTS.filter(r=>r.owner===b.id).length;},
+    get acct(){return b.status==='SUSPENDED'?'SUSPENDED':'ACTIVE';},set acct(v){if(v==='SUSPENDED')setBizStatus(b,'SUSPENDED');else if(b.status==='SUSPENDED')setBizStatus(b,'APPROVED');}});}
+const bizJobList=b=>LISTINGS.filter(l=>l.kind==='JOB'&&l.owner===b.id);
+const bizOpenJobs=b=>bizJobList(b).filter(l=>l.status==='AVAILABLE'&&!l.hidden).length;
+// Suspending closes the open jobs. Lifting the suspension opens the same jobs again.
+function setBizStatus(b,v){b.status=v;bizJobList(b).forEach(l=>{if(v==='SUSPENDED'&&l.status==='AVAILABLE'){l.status='CLOSED';l.susp=true;}else if(v==='APPROVED'&&l.susp){l.status='AVAILABLE';l.susp=false;}});}
 
 // ---------- Verification submissions ----------
 // Business sign-ups waiting for a decision, and businesses already decided.
@@ -106,8 +115,14 @@ const BIZREQ=[
  {id:'bq4',name:'Kano Digital Hub',state:'Kano',person:'Hauwa Garba',phone:'0809 220 3318',email:'hauwa@kdhub.example',reg:'RC 1388204',web:'kdhub.example',about:'A product studio building software for small businesses in Kano.',status:'APPROVED',when:'2 weeks ago',jobs:2},
  {id:'bq5',name:'Lens & Co',state:'Lagos',person:'Femi Ojo',phone:'0802 774 1209',email:'femi@lensandco.example',reg:'BN 2904411',web:'lensandco.example',about:'Event photography and video across Lagos.',status:'APPROVED',when:'3 weeks ago',jobs:3},
  {id:'bq6',name:'Greenfield College',state:'FCT',person:'Mrs Ibe',phone:'0806 330 9012',email:'hr@greenfield.example',reg:'RC 0912884',web:'greenfield.example',about:'A secondary school with campuses in Abuja and Abeokuta.',status:'APPROVED',when:'1 month ago',jobs:2},
- {id:'bq7',name:'Fast Hire NG',state:'Lagos',person:'Unknown',phone:'0813 500 6021',email:'fasthire@mailbox.example',reg:'Not given',web:'',about:'Hiring agents. Registration fee applies.',status:'REJECTED',when:'1 week ago',jobs:0}
+ {id:'bq7',name:'Fast Hire NG',state:'Lagos',person:'Unknown',phone:'0813 500 6021',email:'fasthire@mailbox.example',reg:'Not given',web:'',about:'Hiring agents. Registration fee applies.',status:'REJECTED',when:'1 week ago',jobs:0},
+ {id:'bq8',name:'QuickServe Support Ltd',state:'Lagos',person:'Mr Dayo',phone:'0812 330 1188',email:'hr@quickserve.example',reg:'RC 1904417',web:'quickserve.example',about:'Remote customer care services.',status:'APPROVED',when:'2 days ago'},
+ {id:'bq9',name:'Naija Fintech',state:'Lagos',person:'Ife Cole',phone:'0803 900 4412',email:'people@naijafintech.example',reg:'RC 1266081',web:'naijafintech.example',about:'Payments company in Lagos.',status:'APPROVED',when:'2 months ago'},
+ {id:'bq10',name:'Port Express',state:'Rivers',person:'Mr Amadi',phone:'0807 221 5630',email:'ops@portexpress.example',reg:'BN 3011852',web:'portexpress.example',about:'Parcel delivery in Port Harcourt.',status:'APPROVED',when:'1 month ago'},
+ {id:'bq11',name:'Metro Staffing',state:'FCT',person:'Mrs Okoro',phone:'0805 667 0923',email:'info@metrostaffing.example',reg:'RC 1733095',web:'metrostaffing.example',about:'Office staffing agency in Abuja.',status:'SUSPENDED',when:'4 days ago'}
 ];
+// An approved business that edited its details. Staff check the changes again; its jobs stay live meanwhile.
+BIZREQ.find(b=>b.id==='bq4').changes={when:'3 hours ago',about:'A product studio building software and data dashboards for businesses across the North West.',web:'kanodigital.example'};
 const BIZ_REJECT=['We could not verify your business registration','The website or contact details do not match','This looks like a job-posting scam','This business is already registered with us'];
 const BIZ_APPROVE=['Registration verified','Website and contact verified'];
 const BIZ_SUSPEND=['Asked applicants to pay','Fake or misleading jobs reported','Harassed applicants'];
@@ -171,35 +186,45 @@ const REPORTS=[
  R('r9','POST','Repeated promo for phone repairs in every thread','SPAM','NORMAL',4,'c9',26,'m16'),
  R('r10','MODERATOR','Moderator removing posts that disagree with them','MODERATOR_ABUSE','NORMAL',2,'c13',40,'m2'),
  R('r11','COMMUNITY','Batch B 2026 Official (duplicate, imitates the official space)','IMPERSONATION','HIGH',7,'c11',6,'m21'),
- R('r12','LISTING','Wrong price, fees not shown in the listing','WRONG_PRICE_OR_FEES','NORMAL',1,null,52,'m4')
+ R('r12','LISTING','Wrong price, fees not shown in the listing','WRONG_PRICE_OR_FEES','NORMAL',1,null,52,'m4'),
+ R('r13','CHAT','Business asked for a “processing fee” in chat','PAY_TO_APPLY','HIGH',1,null,3,'bq8')
 ];
+Object.assign(REPORTS.find(r=>r.id==='r1'),{owner:'bq8'});
+Object.assign(REPORTS.find(r=>r.id==='r13'),{reporter:'m19',job:'Online customer care job',msgs:[['biz','Thank you for applying. You are shortlisted.','Mon 09:10'],['corper','Thank you. What happens next?','Mon 09:24'],['biz','Send ₦3,500 processing fee today to keep your slot.','Mon 09:31']]});
 
 // ---------- Appeals ----------
 const APPEALS=[
  {id:'ap1',mid:'m16',action:'Removed post in Corpers Marketplace Hub (spam)',by:'Chidi Musa',text:'It was one promo post and I removed the repeats myself. Please restore it.',status:'OPEN',age:2},
  {id:'ap2',mid:'m4',action:'Restricted account for 3 days (harassment)',by:'Ada Eze',text:'The comment was a joke between friends and was taken out of context.',status:'OPEN',age:3},
- {id:'ap3',mid:'m25',action:'Suspended account (confirmed pay-to-apply scam)',by:'Chidi Musa',text:'I did not know it was not allowed. Please unsuspend me.',status:'OPEN',age:4}
+ {id:'ap3',mid:'m25',action:'Suspended account (confirmed pay-to-apply scam)',by:'Chidi Musa',text:'I did not know it was not allowed. Please unsuspend me.',status:'OPEN',age:4},
+ {id:'ap4',mid:'bq11',action:'Suspended business (jobs asked applicants to pay)',by:'Chidi Musa',text:'The training fee line was added by a former staff member. We have removed it. Please lift the suspension.',status:'OPEN',age:1}
 ];
 
 // ---------- Listings ----------
 const L=(id,kind,title,owner,state,price,status,reports,hidden,flags,ago)=>({id,kind,title,owner,state,price,status,reports,hidden,flags,ago});
 const LISTINGS=[
- L('l1','JOB','Online customer care job. Pay ₦3,500 registration fee','m25','Lagos','₦80,000/mo','AVAILABLE',5,'REPORTS',['KEYWORD: registration fee'],'2h'),
+ L('l1','JOB','Online customer care job. Pay ₦3,500 registration fee','bq8','Lagos','₦80,000/mo','AVAILABLE',5,'REPORTS',['KEYWORD: registration fee'],'2h'),
  L('l2','ACCOMMODATION','Self-contain, Lekki. Send deposit first to hold it','m25','Lagos','₦120,000/yr','AVAILABLE',4,'REPORTS',['KEYWORD: send deposit first'],'5h'),
- L('l3','JOB','Junior frontend developer, Kano Digital Hub','m4','Kano','₦150,000/mo','AVAILABLE',0,null,[],'2d'),
- L('l4','JOB','Weekend photographer for events, Lens & Co','m5','Lagos','₦25,000/event','AVAILABLE',0,null,[],'3d'),
+ L('l3','JOB','Junior frontend developer, Kano Digital Hub','bq4','Kano','₦150,000/mo','AVAILABLE',0,null,[],'2d'),
+ L('l4','JOB','Weekend photographer for events, Lens & Co','bq5','Lagos','₦25,000/event','AVAILABLE',0,null,[],'3d'),
  L('l5','ITEM','iPhone XR 128GB, like new','m16','Kano','₦210,000','AVAILABLE',2,null,[],'3d'),
  L('l6','ITEM','6-inch mattress','m4','Kano','₦15,000','AVAILABLE',0,null,[],'1d'),
  L('l7','ACCOMMODATION','Self-contain near Gwarzo Road','m4','Kano','₦180,000/yr','AVAILABLE',0,null,[],'2d'),
  L('l8','ACCOMMODATION','Room in 3-bedroom flat, Yaba','m24','Lagos','₦420,000/yr','AVAILABLE',1,null,['Fees not itemised'],'1d'),
- L('l9','JOB','Customer support agent (remote), Naija Fintech','m24','Lagos','₦120,000/mo','AVAILABLE',0,null,[],'1d'),
- L('l10','JOB','Delivery rider, Port Express','m20','Rivers','₦80,000/mo','AVAILABLE',0,'KEYWORD',['KEYWORD: training fee'],'4d'),
+ L('l9','JOB','Customer support agent (remote), Naija Fintech','bq9','Lagos','₦120,000/mo','AVAILABLE',0,null,[],'1d'),
+ L('l10','JOB','Delivery rider, Port Express','bq10','Rivers','₦80,000/mo','AVAILABLE',0,'KEYWORD',['KEYWORD: training fee'],'4d'),
  L('l11','ITEM','Khaki, boots and vest set','m5','Lagos','₦8,000','SOLD',0,null,[],'1w'),
- L('l12','JOB','Graphic designer (filled)','m24','Lagos','₦100,000/mo','FILLED',0,null,[],'2w'),
+ L('l12','JOB','Graphic designer (filled)','bq9','Lagos','₦100,000/mo','FILLED',0,null,[],'2w'),
  L('l13','ACCOMMODATION','Hostel bed space, Jos','m12','Plateau','₦20,000/mo','AVAILABLE',0,null,[],'2d'),
  L('l14','ITEM','Power bank 20,000mAh','m16','Kano','₦12,000','AVAILABLE',0,null,[],'2d')
 ];
 const listing=id=>LISTINGS.find(l=>l.id===id);
+
+LISTINGS.push(L('l15','JOB','Data analyst intern, Kano Digital Hub','bq4','Kano','₦50,000/mo','AVAILABLE',0,null,[],'1d'),
+ L('l16','JOB','Teaching assistant, Greenfield College','bq6','FCT','₦70,000/mo','AVAILABLE',0,null,[],'3d'),
+ L('l17','JOB','Office assistant, Metro Staffing','bq11','FCT','₦65,000/mo','CLOSED',3,null,['KEYWORD: training fee'],'1w'));
+Object.entries({l1:6,l3:2,l4:5,l9:11,l10:3,l12:14,l15:2,l16:7,l17:4}).forEach(([id,n])=>{LISTINGS.find(l=>l.id===id).apps=n;});
+LISTINGS.find(l=>l.id==='l17').susp=true;
 
 // ---------- Events ----------
 const EVENTS=[
@@ -210,6 +235,11 @@ const EVENTS=[
  {id:'e5',title:'Beach cleanup',org:'m24',state:'Lagos',date:'Sat 14 Nov',going:120,interested:330,status:'COMPLETED',reports:0},
  {id:'e6',title:'Corper marketplace fair',org:'m16',state:'Kano',date:'Sun 22 Nov',going:22,interested:90,status:'CANCELLED',reports:0}
 ];
+
+// Sample event dates move forward in whole weeks, the same way as in the app, so they never look stale.
+(()=>{const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],noon=(y,m,d)=>new Date(y,m,d,12),t=new Date();
+  const days=7*Math.max(0,Math.ceil(Math.round((noon(t.getFullYear(),t.getMonth(),t.getDate()+1)-noon(2026,10,21))/864e5)/7));if(!days)return;
+  EVENTS.forEach(e=>{const [,n,m]=e.date.split(' '),d=noon(2026,MN.indexOf(m),+n+days-(/completed/i.test(e.status)?7:0));e.date=DOW[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];});})();
 
 // ---------- Announcements ----------
 const ANNOUNCEMENTS=[

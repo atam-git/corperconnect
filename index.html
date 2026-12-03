@@ -650,6 +650,22 @@ mk('mine2','accommodation',{title:'Bed space in shared room, near Kano camp',typ
 S.myListings.push('mine1','mine2');
 EVENTS.evme={id:'evme',title:'CDS football afternoon',day:'12',mon:'DEC',date:'Sat, 12 Dec',time:'4:00 PM',location:'Sani Abacha Stadium grounds, Kano',state:'Kano',organiser:'me',orgName:null,interested:23,going:9,rsvp:'going',status:'Upcoming',color:'#3A4A2B',link:'',desc:'Friendly five-a-side between platoons. Bring boots and water. All batches welcome.'};
 S.myEvents.push('evme');
+// Sample event dates move forward in whole weeks, so upcoming events never look stale. Weekdays stay the same,
+// and completed events stay in the past.
+(()=>{const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MON=MN.map(x=>x.toUpperCase()),DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const noon=(y,m,d)=>new Date(y,m,d,12),t=new Date(),tomorrow=noon(t.getFullYear(),t.getMonth(),t.getDate()+1);
+  const days=7*Math.max(0,Math.ceil(Math.round((tomorrow-noon(2026,10,21))/864e5)/7));if(!days)return;
+  const moved={};
+  Object.values(EVENTS).forEach(e=>{const m=MON.indexOf(e.mon),old=noon(e.id==='ev12'?2027:2026,m,+e.day);
+    if(e.id==='ev12'&&old>=tomorrow)return;
+    const d=noon(old.getFullYear(),m,old.getDate()+days-(/completed/i.test(e.status)?7:0));
+    moved[`${old.getDate()} ${MN[m]}`]=`${d.getDate()} ${MN[d.getMonth()]}`;
+    Object.assign(e,{day:String(d.getDate()),mon:MON[d.getMonth()],date:`${DOW[d.getDay()]}, ${d.getDate()} ${MN[d.getMonth()]}`});});
+  // Posts and community pins that name an event date follow it.
+  const fix=x=>x.replace(/\b(12|29) (Nov|Dec)\b/g,k=>moved[k]||k);
+  Object.values(POSTS).forEach(p=>{if(p.text)p.text=fix(p.text);});
+  Object.values(COMM).forEach(c=>Object.keys(c).forEach(k=>{if(Array.isArray(c[k]))c[k]=c[k].map(x=>typeof x==='string'?fix(x):x);}));
+})();
 // Saved: listings (one in each folder), two posts, and an event you are going to
 ['item6','item7','acc4','job1'].forEach(id=>{if(LISTINGS[id])LISTINGS[id].saved=true;});
 ['p1','p4'].forEach(id=>{if(POSTS[id])POSTS[id].saved=true;});
@@ -1145,7 +1161,7 @@ SC.communityDetail=t=>{const c=COMM[t.id];const tab=S.commTab[c.id]||'Feed';
   let body='';
   if(tab==='Feed'||tab==='Discussions'){
     const list=tab==='Feed'?posts:posts.filter(p=>p.type==='discussion'||p.type==='question');
-    body=`${c.joined?`<button class="card row" data-a="create" data-comm="${c.id}" style="width:100%;text-align:left;padding:10px 12px;color:var(--muted);font-size:14px">${av(S.me,36)}<span style="flex:1">Share something with ${esc(c.name)}…</span>${I('image',20)}</button>`:''}
+    body=`${c.joined?`<button class="card row" data-a="create" data-comm="${c.id}" style="align-self:stretch;text-align:left;padding:10px 12px;color:var(--muted);font-size:14px">${av(S.me,36)}<span style="flex:1">Share something with ${esc(c.name)}…</span>${I('image',20)}</button>`:''}
       ${list.length?list.map(p=>postCard(p)).join(''):empty(tab==='Feed'?'No posts yet':'No discussions yet',c.joined?'Start one from the box above.':'Join to start posting.')}`;
   } else if(tab==='Members'){
     const mods=[...(c.admin==='me'?['me']:[]),...c.mods];

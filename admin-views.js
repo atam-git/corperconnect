@@ -12,6 +12,8 @@ V.overview=()=>{
   const cards=[];
   if(can('MEMBERS_VIEW'))cards.push(`<div class="card kpi"><div class="n">48,210</div><div class="l">Members</div><div class="d" style="color:var(--accent-text)">+1,620 this week</div></div>`);
   if(can('VERIFICATION_VIEW'))cards.push(`<button class="card kpi ${oldest>=40?'warn':''}" style="text-align:left" data-a="go" data-v="verification"><div class="n">${pend.length}</div><div class="l">Verifications waiting</div><div class="d">Oldest ${oldest}h of 48h target</div></button>`);
+  const bizWait=BIZREQ.filter(b=>b.status==='PENDING'),bizChg=BIZREQ.filter(b=>b.changes);
+  if(can('BUSINESSES_REVIEW'))cards.push(`<button class="card kpi" style="text-align:left" data-a="go" data-v="businesses"><div class="n">${bizWait.length}</div><div class="l">Businesses waiting</div><div class="d">${bizChg.length} with changes to check</div></button>`);
   if(can('REPORTS_VIEW'))cards.push(`<button class="card kpi ${high?'warn':''}" style="text-align:left" data-a="go" data-v="moderation"><div class="n">${openR.length}</div><div class="l">Open reports</div><div class="d">${high} high priority</div></button>`);
   if(can('LISTINGS_VIEW'))cards.push(`<button class="card kpi" style="text-align:left" data-a="go" data-v="listings"><div class="n">${hidden}</div><div class="l">Hidden listings to review</div><div class="d">Auto-hide or keyword flag</div></button>`);
   if(can('SUPPORT_MANAGE'))cards.push(`<button class="card kpi" style="text-align:left" data-a="go" data-v="support"><div class="n">${tix}</div><div class="l">Open support tickets</div></button>`);
@@ -19,6 +21,7 @@ V.overview=()=>{
   const q=[];
   if(can('VERIFICATION_VIEW'))q.push(...pend.sort((a,b)=>b.wait-a.wait).slice(0,4).map(s=>{const m=member(s.mid);return `<button class="list-i" style="width:100%;text-align:left" data-a="openSub" data-id="${s.id}">${mav(m)}<span class="grow"><b>${esc(m.name)}</b><br><span class="muted">${KIND[s.kind]}</span></span><span>${sla(s.wait)}</span></button>`;}));
   if(can('REPORTS_VIEW'))q.push(...openR.filter(r=>r.pri==='HIGH').slice(0,3).map(r=>`<button class="list-i" style="width:100%;text-align:left" data-a="openReport" data-id="${r.id}"><span class="tag red">${r.reason.replace(/_/g,' ').toLowerCase()}</span><span class="grow">${esc(r.title.slice(0,60))}</span><span class="muted">${r.age}h</span></button>`));
+  if(can('BUSINESSES_REVIEW'))q.push(...[...bizWait,...bizChg].map(b=>`<button class="list-i" style="width:100%;text-align:left" data-a="openBiz" data-id="${b.id}">${av(b.name,COL[b.id.length%9])}<span class="grow"><b>${esc(b.name)}</b><br><span class="muted">${b.changes?'Changed business details':'New business sign-up'}${bizRisk(b)?' · looks risky':''}</span></span><span class="muted">${esc(b.changes?b.changes.when:b.when)}</span></button>`));
   return pageHd('Overview',`Welcome back, ${esc(persona().name.split(' ')[0])}. Here is what needs attention.`)+
    `<div class="cards">${cards.join('')||'<div class="card">Nothing is assigned to your role on this page yet.</div>'}</div>
    <div class="three" style="margin-top:16px"><div class="card"><h3 class="hd">Needs attention</h3>${q.length?q.join(''):'<div class="empty">Queues for your role are clear.</div>'}</div>
@@ -144,7 +147,7 @@ V.moderation=()=>{
     body=`<div class="chips">${[['ALL','All priorities'],['HIGH','High priority first']].map(([k,l])=>`<button class="chip ${pr===k?'on':''}" data-a="tab" data-k="modPr" data-v="${k}">${l}</button>`).join('')}</div>`+
      table(['Priority','Target','Reason','Reporters','Age','Community'],list.map(r=>`<tr class="click" data-a="openReport" data-id="${r.id}"><td>${tag(r.pri)}</td><td><b>${r.tt.toLowerCase()}</b><br><span class="muted">${esc(r.title.slice(0,62))}${r.title.length>62?'…':''}</span></td><td>${r.reason.replace(/_/g,' ').toLowerCase()}</td><td>${r.count}</td><td>${sla(r.age,r.pri==='HIGH'?24:72).replace(/ of \d+h/,'')}</td><td>${r.cid?esc(community(r.cid)?.name||'—'):'—'}</td></tr>`),'No open reports. All caught up.');
   }else if(tab==='APPEALS'){
-    body=table(['Member','Original decision','Decided by','Age','Status'],APPEALS.map(a=>`<tr class="click" data-a="openAppeal" data-id="${a.id}"><td><div class="row">${mav(member(a.mid),30)}<b>${esc(member(a.mid).name)}</b></div></td><td>${esc(a.action)}</td><td>${esc(a.by)}</td><td>${a.age}d of 5d</td><td>${tag(a.status)}</td></tr>`),'No appeals.');
+    body=table(['Member or business','Original decision','Decided by','Age','Status'],APPEALS.map(a=>`<tr class="click" data-a="openAppeal" data-id="${a.id}"><td><div class="row">${mav(member(a.mid),30)}<b>${esc(member(a.mid).name)}</b></div></td><td>${esc(a.action)}</td><td>${esc(a.by)}</td><td>${a.age}d of 5d</td><td>${tag(a.status)}</td></tr>`),'No appeals.');
   }else{
     body=table(['When','Who','Action','Target','Reason'],AUDIT.filter(a=>/REMOVED|HIDDEN|SUSPEND|RESTRICT|BANNED|WARN|SCAM|MODERATOR|APPEAL|DISMISS|ESCALAT/.test(a.action)).map(a=>`<tr><td class="muted">${esc(a.when)}</td><td>${esc(a.actor)} ${a.type==='MEMBER'?'<span class="tag">moderator</span>':''}</td><td>${esc(a.action.replace(/_/g,' ').toLowerCase())}</td><td>${esc(a.target)}</td><td>${esc(a.reason)}</td></tr>`),'Nothing yet.');
   }
@@ -154,22 +157,28 @@ A.openReport=d=>openDrawer('report',d.id);
 D.report=id=>{const r=REPORTS.find(x=>x.id===id),o=member(r.owner);
   const scam=['SCAM','PAY_TO_APPLY'].includes(r.reason);
   return {title:'Report '+r.id.toUpperCase(),body:`<div class="row wrap" style="margin-bottom:12px">${tag(r.pri)}<span class="tag line">${r.tt.toLowerCase()}</span><span class="tag or">${r.reason.replace(/_/g,' ').toLowerCase()}</span><span class="muted">${r.count} reporters · ${hrs(r.age)}</span></div>
-  <div class="card"><div class="lbl">Reported content</div><p class="soft" style="margin:6px 0 10px">${esc(r.title)}</p><div class="row">${mav(o,34)}<span class="grow"><b>${esc(o.name)}</b><br><span class="muted">${o.reports} reports against them · ${o.acct.toLowerCase()}</span></span>${can('MEMBERS_VIEW')?`<button class="btn sm dark" data-a="openMember" data-id="${o.id}">View member</button>`:''}</div>${r.cid?`<div class="hint" style="margin-top:8px">Community: ${esc(community(r.cid)?.name||'—')}</div>`:''}</div>
+  ${r.tt==='CHAT'?chatBox(r):''}<div class="card"><div class="lbl">${r.tt==='CHAT'?'Reason for the report':'Reported content'}</div><p class="soft" style="margin:6px 0 10px">${esc(r.title)}</p><div class="row">${mav(o,34)}<span class="grow"><b>${esc(o.name)}</b><br><span class="muted">${o.reports} reports against them · ${o.acct.toLowerCase()}</span></span>${o.isBiz?(can('BUSINESSES_REVIEW')?`<button class="btn sm dark" data-a="openBiz" data-id="${o.id}">View business</button>`:''):can('MEMBERS_VIEW')?`<button class="btn sm dark" data-a="openMember" data-id="${o.id}">View member</button>`:''}</div>${r.cid?`<div class="hint" style="margin-top:8px">Community: ${esc(community(r.cid)?.name||'—')}</div>`:''}</div>
   ${r.status!=='OPEN'?`<div class="ok-box" style="margin-top:12px">Closed: ${r.status.toLowerCase()}.</div>`:`
-  <div class="sec">Actions</div><div class="row wrap">${abtn('REPORTS_MANAGE','Remove content','danger','repAct',`data-id="${r.id}" data-v="REMOVE"`)}${abtn('REPORTS_MANAGE','Warn the author','dark','repAct',`data-id="${r.id}" data-v="WARN"`)}${scam?abtn('LISTINGS_MODERATE','Confirm scam and suspend owner','warn','repAct',`data-id="${r.id}" data-v="SCAM"`):''}${abtn('REPORTS_MANAGE','Dismiss','dark','repAct',`data-id="${r.id}" data-v="DISMISS"`)}${abtn('REPORTS_MANAGE','Escalate','dark','repAct',`data-id="${r.id}" data-v="ESCALATE"`)}</div>
+  <div class="sec">Actions</div><div class="row wrap">${abtn('REPORTS_MANAGE',r.tt==='CHAT'?'Close chat':'Remove content','danger','repAct',`data-id="${r.id}" data-v="REMOVE"`)}${abtn('REPORTS_MANAGE','Warn the author','dark','repAct',`data-id="${r.id}" data-v="WARN"`)}${scam?abtn('LISTINGS_MODERATE','Confirm scam and suspend owner','warn','repAct',`data-id="${r.id}" data-v="SCAM"`):''}${abtn('REPORTS_MANAGE','Dismiss','dark','repAct',`data-id="${r.id}" data-v="DISMISS"`)}${abtn('REPORTS_MANAGE','Escalate','dark','repAct',`data-id="${r.id}" data-v="ESCALATE"`)}</div>
   <p class="hint" style="margin-top:10px">Every action is recorded. The author is told which rule applied and can appeal. Reporters are thanked and never see details.</p>`}`};};
 A.repAct=d=>{const r=REPORTS.find(x=>x.id===d.id),v=d.v,need=v==='SCAM'?'LISTINGS_MODERATE':'REPORTS_MANAGE';if(!can(need))return deny(need);
   if(v==='SCAM'){const o=member(r.owner);o.acct='SUSPENDED';o.sanctions.unshift({type:'SUSPEND',reason:'Confirmed scam',by:persona().name,when:'Just now'});LISTINGS.filter(l=>l.owner===r.owner).forEach(l=>{l.status='CLOSED';l.hidden='ADMIN';});REPORTS.filter(x=>x.owner===r.owner).forEach(x=>x.status='ACTIONED');audit('SCAM_CONFIRMED',o.name,'Listing removed, account suspended, other listings reviewed');toast('Scam confirmed. Listing removed, owner suspended, their other listings hidden.');}
   else{r.status=v==='DISMISS'?'DISMISSED':v==='ESCALATE'?'ESCALATED':'ACTIONED';audit('REPORT_'+(v==='REMOVE'?'CONTENT_REMOVED':v),r.tt+': '+r.title.slice(0,40),r.reason);toast(v==='DISMISS'?'Report dismissed':v==='ESCALATE'?'Escalated':'Done. The author is notified.');}
   S.drawer=null;render();};
+// A chat stays closed to staff until someone opens a reported one, and opening it is recorded.
+function chatBox(r){const o=member(r.owner),u=member(r.reporter),head=`<div class="lbl">Reported chat · ${esc(r.job)}</div><div class="hint">Between ${esc(o.name)} and ${esc(u.name)}, who reported it.</div>`;
+  const body=S.reveal['chat'+r.id]?r.msgs.map(([f,t,w])=>`<div class="list-i"><span class="grow"><b>${esc(f==='biz'?o.name:u.name)}</b><br><span class="soft">${esc(t)}</span></span><span class="muted">${w}</span></div>`).join('')+'<div class="hint" style="margin-top:8px">This view was recorded in the audit log.</div>'
+    :`<p class="muted" style="margin:10px 0">Chats are private. Staff read one only after a report. Opening it is recorded.</p>${abtn('REPORTS_MANAGE','Open reported chat','lime','viewChat',`data-id="${r.id}"`)}`;
+  return `<div class="card" style="margin-bottom:10px">${head}${body}</div>`;}
+A.viewChat=d=>{if(!can('REPORTS_MANAGE'))return deny('REPORTS_MANAGE');const r=REPORTS.find(x=>x.id===d.id);S.reveal['chat'+r.id]=true;audit('REPORTED_CHAT_VIEWED','Report '+r.id.toUpperCase()+': '+member(r.owner).name,r.reason);render();};
 A.openAppeal=d=>openDrawer('appeal',d.id);
 D.appeal=id=>{const a=APPEALS.find(x=>x.id===id),m=member(a.mid),mine=a.by===persona().name;
-  return {title:'Appeal '+a.id.toUpperCase(),body:`<div class="row" style="margin-bottom:12px">${mav(m,44)}<div class="grow"><b>${esc(m.name)}</b><br><span class="muted">@${m.username}</span></div>${tag(a.status)}</div>
+  return {title:'Appeal '+a.id.toUpperCase(),body:`<div class="row" style="margin-bottom:12px">${mav(m,44)}<div class="grow"><b>${esc(m.name)}</b><br><span class="muted">${m.isBiz?'Business · '+esc(m.state):'@'+m.username}</span></div>${tag(a.status)}</div>
   <div class="card"><div class="lbl">Original decision</div><p class="soft" style="margin:6px 0">${esc(a.action)}</p><div class="hint">Decided by ${esc(a.by)}</div></div>
   <div class="card" style="margin-top:10px"><div class="lbl">Their appeal</div><p class="soft" style="margin:6px 0 0">${esc(a.text)}</p></div>
   ${mine?`<div class="warn-box" style="margin-top:12px">You made the original decision. Another admin must review this appeal (<code>ADMIN_SELF_ACTION_FORBIDDEN</code>).</div>`:''}
   ${a.status==='OPEN'?`<div class="sec">Decide</div><div class="row wrap">${abtn('APPEALS_MANAGE','Overturn: restore','lime','decideAppeal',`data-id="${a.id}" data-v="OVERTURNED"`)}${abtn('APPEALS_MANAGE','Uphold: decision stands','dark','decideAppeal',`data-id="${a.id}" data-v="UPHELD"`)}</div>`:`<div class="ok-box" style="margin-top:12px">Decided: ${a.status.toLowerCase()}.</div>`}`};};
-A.decideAppeal=d=>{if(!can('APPEALS_MANAGE'))return deny('APPEALS_MANAGE');const a=APPEALS.find(x=>x.id===d.id);if(a.by===persona().name)return toast('ADMIN_SELF_ACTION_FORBIDDEN · another admin must decide',true);a.status=d.v;if(d.v==='OVERTURNED'){const m=member(a.mid);m.acct='ACTIVE';}audit('APPEAL_'+d.v,member(a.mid).name,a.action);render();toast(d.v==='OVERTURNED'?'Overturned. Content and account restored, member notified.':'Upheld. Member notified with a short reason.');};
+A.decideAppeal=d=>{if(!can('APPEALS_MANAGE'))return deny('APPEALS_MANAGE');const a=APPEALS.find(x=>x.id===d.id);if(a.by===persona().name)return toast('ADMIN_SELF_ACTION_FORBIDDEN · another admin must decide',true);a.status=d.v;if(d.v==='OVERTURNED'){const m=member(a.mid);m.acct='ACTIVE';}audit('APPEAL_'+d.v,member(a.mid).name,a.action);render();toast(d.v==='OVERTURNED'?(member(a.mid).isBiz?'Overturned. Suspension lifted, jobs open again, business notified.':'Overturned. Content and account restored, member notified.'):'Upheld. They are notified with a short reason.');};
 
 // ================= Listings =================
 V.listings=()=>{
@@ -261,6 +270,11 @@ V.analytics=()=>{
   if(tab==='RET')body=table(['Cohort','Day 1','Day 7','Day 30'],RETENTION.map(r=>`<tr><td><b>${r[0]}</b></td>${[1,2,3].map(i=>`<td><div class="row"><div class="meter grow"><i style="width:${r[i]}%"></i></div><b>${r[i]}%</b></div></td>`).join('')}</tr>`));
   if(tab==='LST')body=`<div class="cards">${LIST_BY_KIND.map(([k,n])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${k} created, last 30 days</div></div>`).join('')}</div>`;
   if(tab==='MOD')body=`<div class="cards">${MOD_STATS.map(([k,n])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${k}</div></div>`).join('')}</div>`;
+  if(tab==='HIRE'){const approved=BIZREQ.filter(b=>b.status==='APPROVED'),jobs=LISTINGS.filter(l=>l.kind==='JOB');
+    const top=approved.map(b=>({b,open:bizOpenJobs(b),apps:bizJobList(b).reduce((t,l)=>t+(l.apps||0),0)})).sort((a,c)=>c.apps-a.apps).slice(0,6);
+    body=`<div class="cards">${[[approved.length,'Approved businesses'],[jobs.filter(l=>l.status==='AVAILABLE'&&!l.hidden).length,'Open jobs now'],['128','Jobs posted, last 30 days'],['1,284','Applications, last 30 days'],['96','Hires, last 30 days']].map(([n,l])=>`<div class="card kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
+    <div class="card" style="margin:16px 0"><h3 class="hd">Application outcomes, last 30 days</h3>${[['Applied',1284,100],['Shortlisted',412,32],['Hired',96,7]].map(([k,n,p])=>`<div class="row" style="margin:8px 0"><span style="width:110px">${k}</span><div class="meter grow"><i style="width:${p}%"></i></div><b>${n.toLocaleString()}</b></div>`).join('')}</div>`+
+    table(['Business','Open jobs','Applicants'],top.map(x=>`<tr><td><b>${esc(x.b.name)}</b></td><td>${x.open}</td><td>${x.apps}</td></tr>`));}
   if(tab==='MIX'){
     const F=FEEDMIX,dis=!can('CONFIG_MANAGE');
     const le=MIX.filter(m=>['Items','Accommodation','Events'].includes(m[0])).reduce((a,m)=>a+m[1],0)+MIX[3][1],jobs=MIX[3][1];
@@ -279,7 +293,7 @@ V.analytics=()=>{
      <div class="hint">S social · L listing · J job · E event. Now: ${cnt(seq).L} listings, ${cnt(seq).J} jobs, ${cnt(seq).E} events (was ${cnt(base).L}, ${cnt(base).J}, ${cnt(base).E}).</div>
      <div style="margin-top:12px">${abtn('CONFIG_MANAGE','Save feed mix settings','lime','saveMix')}</div></div></div>`;
   }
-  return pageHd('Analytics','Engagement, retention, listings, moderation and the Home feed mix.',abtn('ANALYTICS_EXPORT','Export CSV','dark','exportCsv'))+chipRow('ana',[['ENG','Engagement'],['RET','Retention'],['LST','Listings'],['MOD','Moderation'],['MIX','Feed mix']],'ENG')+body;
+  return pageHd('Analytics','Engagement, retention, listings, moderation and the Home feed mix.',abtn('ANALYTICS_EXPORT','Export CSV','dark','exportCsv'))+chipRow('ana',[['ENG','Engagement'],['RET','Retention'],['LST','Listings'],['HIRE','Hiring'],['MOD','Moderation'],['MIX','Feed mix']],'ENG')+body;
 };
 A.exportCsv=()=>{audit('ANALYTICS_EXPORTED','Dashboard data','');toast('Export started. Download link will be emailed.');};
 A.mixToggle=d=>{if(!can('CONFIG_MANAGE'))return deny('CONFIG_MANAGE');FEEDMIX[d.k]=!FEEDMIX[d.k];render();};
@@ -348,23 +362,28 @@ A.deactAdmin=d=>{const a=ADMINS.find(x=>x.id===d.id);if(a.id===S.persona)return 
 
 // ================= Businesses =================
 // Only approved businesses can post jobs. Staff check each one once: registration, website, phone, and whether it looks like a scam.
+const bizRisk=b=>/\b(fees?|pay|registration)\b/i.test(b.about)||b.reg==='Not given';
 V.businesses=()=>{
   const tab=cur('biz','PENDING'),q=gq('biz');
-  const list=BIZREQ.filter(b=>b.status===tab&&(!q||b.name.toLowerCase().includes(q)||b.state.toLowerCase().includes(q)));
+  const inTab=b=>tab==='CHANGES'?!!b.changes:b.status===tab;
+  const list=BIZREQ.filter(b=>inTab(b)&&(!q||b.name.toLowerCase().includes(q)||b.state.toLowerCase().includes(q)));
   const n=s=>BIZREQ.filter(b=>b.status===s).length;
   return pageHd('Businesses','Check every business once before it can post jobs. Target: decide within 2 working days.')+
-   chipRow('biz',[['PENDING','Waiting',n('PENDING')],['APPROVED','Approved',n('APPROVED')],['REJECTED','Rejected',n('REJECTED')],['SUSPENDED','Suspended',n('SUSPENDED')]],'PENDING')+
+   chipRow('biz',[['PENDING','Waiting',n('PENDING')],['CHANGES','Changes to check',BIZREQ.filter(b=>b.changes).length],['APPROVED','Approved',n('APPROVED')],['REJECTED','Rejected',n('REJECTED')],['SUSPENDED','Suspended',n('SUSPENDED')]],'PENDING')+
    searchBox('biz','Search business or state')+
-   table(['Business','State','Registration','Submitted','Open jobs','Status'],list.map(b=>`<tr class="click" data-a="openBiz" data-id="${b.id}"><td><div class="row">${av(b.name,COL[b.id.length%9])}<span><b>${esc(b.name)}</b><br><span class="muted">${esc(b.person)}</span></span></div></td><td>${esc(b.state)}</td><td class="mono">${esc(b.reg)}</td><td>${esc(b.when)}</td><td>${b.jobs}</td><td>${tag(b.status)}</td></tr>`),'No businesses here.');
+   table(['Business','State','Registration','Submitted','Open jobs','Status'],list.map(b=>`<tr class="click" data-a="openBiz" data-id="${b.id}"><td><div class="row">${av(b.name,COL[b.id.length%9])}<span><b>${esc(b.name)}</b> ${bizRisk(b)?'<span class="tag or">looks risky</span>':''}<br><span class="muted">${esc(b.person)}</span></span></div></td><td>${esc(b.state)}</td><td class="mono">${esc(b.reg)}</td><td>${esc(b.changes&&tab==='CHANGES'?b.changes.when:b.when)}</td><td>${bizOpenJobs(b)}</td><td>${tag(b.status)}</td></tr>`),'No businesses here.');
 };
 A.openBiz=d=>openDrawer('biz',d.id);
 D.biz=id=>{const b=BIZREQ.find(x=>x.id===id),rev=S.reveal['b'+b.id];
-  const warn=/fee|pay|registration/i.test(b.about)||b.reg==='Not given';
+  const warn=bizRisk(b),jobs=bizJobList(b),reps=REPORTS.filter(r=>r.owner===b.id),apps=jobs.reduce((t,l)=>t+(l.apps||0),0);
   return {title:b.name,body:`<div class="row" style="margin-bottom:14px">${av(b.name,COL[b.id.length%9],56)}<div class="grow"><b style="font-size:17px">${esc(b.name)}</b><br><span class="muted">${esc(b.state)} · submitted ${esc(b.when)}</span></div>${tag(b.status)}</div>
   ${warn?`<div class="card" style="border:1px solid var(--orange);margin-bottom:14px">${I('flag',14)} <b>Looks risky.</b> No registration number, or the description asks people to pay. Check carefully before approving.</div>`:''}
+  ${b.changes?`<div class="card" style="border:1px solid var(--accent-border);margin-bottom:14px"><b>Changes to check</b><div class="hint">Sent ${esc(b.changes.when)}. Jobs stay live meanwhile.</div>${[['about','What they do'],['web','Website']].filter(([k])=>b.changes[k]).map(([k,l])=>`<div style="margin-top:10px"><div class="lbl">${l}</div><div class="muted" style="text-decoration:line-through">${esc(b[k]||'None')}</div><div class="soft">${esc(b.changes[k])}</div></div>`).join('')}<div class="row wrap" style="margin-top:12px">${abtn('BUSINESSES_REVIEW','Accept changes','lime','bizChanges',`data-id="${b.id}" data-v="ACCEPT"`)}${abtn('BUSINESSES_REVIEW','Reject changes','danger','bizChanges',`data-id="${b.id}" data-v="REJECT"`)}</div></div>`:''}
   <div class="card"><div class="lbl">What they do</div><div class="soft" style="margin-top:4px">${esc(b.about)}</div></div>
   <div class="two" style="margin-top:14px"><div class="card"><div class="lbl">Registration</div><div class="mono" style="margin-top:4px">${esc(b.reg)}</div></div><div class="card"><div class="lbl">Website</div><div class="soft" style="margin-top:4px">${b.web?esc(b.web):'None'}</div></div></div>
   <div class="card" style="margin-top:14px"><div class="lbl">Contact (sensitive)</div>${can('SENSITIVE_DATA_VIEW')?`<div class="mono" style="margin-top:6px">${esc(b.person)}<br>${rev?esc(b.email)+'<br>'+esc(b.phone):'•••@•••<br>•••• ••• ••••'}</div><button class="btn sm dark" style="margin-top:8px" data-a="reveal" data-k="b${b.id}">${I('eye',13)}${rev?'Hide':'Reveal (audited)'}</button>`:`<div class="hint" style="margin-top:6px">${I('lock',12)} Needs SENSITIVE_DATA_VIEW</div>`}</div>
+  <div class="sec">Jobs · ${jobs.length} · ${apps} applicant${apps===1?'':'s'}</div>${jobs.length?jobs.map(l=>`<button class="list-i" style="width:100%;text-align:left" ${can('LISTINGS_VIEW')?`data-a="openListing" data-id="${l.id}"`:'disabled'}><span class="grow"><b>${esc(l.title)}</b><br><span class="muted">${l.price} · ${l.apps||0} applicants</span></span>${l.hidden?tag('REJECTED','hidden'):tag(l.status)}</button>`).join(''):'<div class="muted">No jobs yet.</div>'}
+  <div class="sec">Reports · ${reps.length}</div>${reps.length?reps.map(r=>`<button class="list-i" style="width:100%;text-align:left" ${can('REPORTS_VIEW')?`data-a="openReport" data-id="${r.id}"`:'disabled'}><span class="grow">${esc(r.title)}<br><span class="muted">${r.tt.toLowerCase()} · ${r.reason.replace(/_/g,' ').toLowerCase()}</span></span>${tag(r.status)}</button>`).join(''):'<div class="muted">No reports.</div>'}
   <div class="sec">What to check</div>
   <div class="list-i"><span class="grow">The registration number matches the name on the CAC or business names register.</span></div>
   <div class="list-i"><span class="grow">The website exists and shows the same business. The email is a work address, not a free mailbox.</span></div>
@@ -373,7 +392,12 @@ D.biz=id=>{const b=BIZREQ.find(x=>x.id===id),rev=S.reveal['b'+b.id];
 A.bizDecide=d=>{if(!can('BUSINESSES_REVIEW'))return deny('BUSINESSES_REVIEW');const b=BIZREQ.find(x=>x.id===d.id),v=d.v;
   const opts=v==='APPROVED'?BIZ_APPROVE:v==='REJECTED'?BIZ_REJECT:BIZ_SUSPEND;
   openModal({title:(v==='APPROVED'?'Approve ':v==='REJECTED'?'Reject ':'Suspend ')+b.name,sub:v==='APPROVED'?'The business can post jobs and find talent. It is told by email.':v==='REJECTED'?'The business is told why and can sign up again with better details.':'Its open jobs close and it cannot post. It is told why.',body:field('Reason','m-reason',{opts})+field('Note for the record','m-note',{area:true,ph:'Optional. Visible to admins only.'}),ok:'confirmBiz',data:`data-id="${b.id}" data-v="${v}"`,okLabel:v==='APPROVED'?'Approve':v==='REJECTED'?'Reject':'Suspend',cls:v==='APPROVED'?'lime':'danger'});};
-A.confirmBiz=d=>{const b=BIZREQ.find(x=>x.id===d.id),v=d.v,reason=val('m-reason');b.status=v;b.when='Just now';audit('BUSINESS_'+v,b.name,reason);S.drawer=null;closeModal();toast(b.name+': '+v.toLowerCase());};
+A.confirmBiz=d=>{const b=BIZREQ.find(x=>x.id===d.id),v=d.v,reason=val('m-reason');const before=bizOpenJobs(b);setBizStatus(b,v);b.when='Just now';audit('BUSINESS_'+v,b.name,reason);S.drawer=null;closeModal();toast(b.name+': '+v.toLowerCase()+(v==='SUSPENDED'&&before?`. ${before} open job${before===1?'':'s'} closed.`:''));};
+A.bizChanges=d=>{if(!can('BUSINESSES_REVIEW'))return deny('BUSINESSES_REVIEW');
+  if(d.v==='REJECT')return openModal({title:'Reject these changes',sub:'The old details stay. The business is told why.',body:field('Reason','m-reason',{opts:['The website or contact details do not match','Misleading description','Asks applicants to pay']}),ok:'bizChangesDo',data:`data-id="${d.id}" data-v="REJECT"`,okLabel:'Reject changes',cls:'danger'});
+  A.bizChangesDo(d);};
+A.bizChangesDo=d=>{if(!can('BUSINESSES_REVIEW'))return deny('BUSINESSES_REVIEW');const b=BIZREQ.find(x=>x.id===d.id),ok=d.v==='ACCEPT',reason=ok?'':val('m-reason');
+  if(ok){const {when,...c}=b.changes;Object.assign(b,c);}delete b.changes;audit(ok?'BUSINESS_CHANGES_ACCEPTED':'BUSINESS_CHANGES_REJECTED',b.name,reason);S.drawer=null;closeModal();toast(b.name+': changes '+(ok?'accepted':'rejected'));};
 
 // ---------- Boot ----------
 route();
