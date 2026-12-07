@@ -14,7 +14,7 @@ No build step. Sample data only; nothing is saved or sent.
 | Info pages | `info.html` (`/terms`, `/privacy`, `/guidelines`, `/safety`, `/help`, `/contact`, `/about`) | Terms, privacy, guidelines, safety tips, help centre, contact |
 | Status pages | `404.html`, `maintenance.html`, `error.html` | Not found, maintenance and error pages |
 
-- Sample media lives in `media/` (photos from picsum.photos, portraits from randomuser.me, short CC0/test videos). `media/id/` holds clearly fake sample ID cards for the admin review demo. Swap in real content before any public demo.
+- Sample media lives in `media/` (photos from picsum.photos, portraits in `media/av/` from pexels.com, short CC0/test videos). `media/id/` holds clearly fake sample ID cards for the admin review demo. Swap in real content before any public demo.
 - Admin prototype: sign in with any email and any 6-digit code. Use "Demo: view as" at the top to switch roles and see how pages and buttons follow permissions.
 - Deploy: import this repo in Vercel and click Deploy. `vercel.json` sets clean URLs and routes.
 
