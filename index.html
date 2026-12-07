@@ -231,6 +231,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke
 .mrow.one{overflow:visible;margin-right:0;padding-right:0}.mrow.one .mi.por{aspect-ratio:3/4;width:min(100%,450px)}.mrow.one .mi.lan{aspect-ratio:16/10;width:100%}
 @media (min-width:640px){.mrow.one .mi.por{aspect-ratio:1/1;width:min(100%,440px)}}
 .mi .ph{border-radius:0}
+/* A photo keeps its own shape: the frame takes the picture's ratio (--ar) once it has loaded, so nothing is cut off. */
+.mrow:not(.one) .mi.natural{aspect-ratio:var(--ar);width:min(calc(var(--mh) * var(--ar)),92%);height:auto}
+.mrow.one .mi.natural{aspect-ratio:var(--ar);width:min(100%,calc(var(--mh) * 1.25 * var(--ar)));height:auto}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .pt{margin:10px 2px 0;font-size:15px;line-height:1.45;white-space:pre-line;word-wrap:break-word}
@@ -814,6 +817,7 @@ function fld(k,label,o={}){
 function need(k,msg,test){const v=(S.draft[k]??'').toString().trim();if(test?!test(v):!v){S.errors[k]=msg;return false;}return true;}
 
 // ---------- Cards ----------
+document.addEventListener('load',e=>{const img=e.target;if(img.tagName!=='IMG'||!img.naturalHeight)return;const frame=img.closest('.mrow .mi');if(!frame)return;frame.style.setProperty('--ar',img.naturalWidth/img.naturalHeight);frame.classList.add('natural');},true);
 function photos(list,key,h=200){
   if(!list||!list.length) return '';
   S.mediaLists[key]=list;
