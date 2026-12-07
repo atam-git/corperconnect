@@ -1,6 +1,6 @@
 # Video credits
 
-Clips used by the demo posts, from Pexels under the Pexels licence. They show Nigeria, not NYSC corps members.
+Clips used by the demo posts, from Pexels under the Pexels licence. Each .jpg is a still taken from its clip. They show Nigeria, not NYSC corps members.
 
 | File | Shape | Source |
 |---|---|---|
