@@ -231,6 +231,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke
 .mrow.one{overflow:visible;margin-right:0;padding-right:0}.mrow.one .mi.por{aspect-ratio:3/4;width:min(100%,450px)}.mrow.one .mi.lan{aspect-ratio:16/10;width:100%}
 @media (min-width:640px){.mrow.one .mi.por{aspect-ratio:1/1;width:min(100%,440px)}}
 .mi .ph{border-radius:0}
+.vsound{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;z-index:1}
 /* A photo keeps its own shape: the frame takes the picture's ratio (--ar) once it has loaded, so nothing is cut off. */
 .mrow:not(.one) .mi.natural{aspect-ratio:var(--ar);width:min(calc(var(--mh) * var(--ar)),92%);height:auto}
 .mrow.one .mi.natural{aspect-ratio:var(--ar);width:min(100%,calc(var(--mh) * 1.25 * var(--ar)));height:auto}
@@ -641,7 +642,7 @@ const S={
   myPosts:[], myListings:[], myEvents:[], myComms:[],
   settings:{vis:'Corps members',showBatch:true,showState:true,showLga:false,showPpa:false,showLists:true,showLoc:false,
     push:true,nLikes:true,nComments:true,nFollows:true,nMentions:true,nComm:true,nService:true,nEvents:true,emailProduct:false,quiet:true,qFrom:'22:00',qTo:'06:00',
-    dataSaver:false,autoplay:false,quality:'Standard',google:false},
+    dataSaver:false,autoplay:true,quality:'Standard',google:false},
   draft:{}, errors:{}, sheet:null, scrollMem:{}, curKey:'', loadedMedia:new Set(), seq:100
 };
 const NOTIF=NOTIFS.map(n=>({...n}));
@@ -818,11 +819,20 @@ function need(k,msg,test){const v=(S.draft[k]??'').toString().trim();if(test?!te
 
 // ---------- Cards ----------
 document.addEventListener('load',e=>{const img=e.target;if(img.tagName!=='IMG'||!img.naturalHeight)return;const frame=img.closest('.mrow .mi');if(!frame)return;frame.style.setProperty('--ar',img.naturalWidth/img.naturalHeight);frame.classList.add('natural');},true);
+// Videos play muted while at least half on screen, one at a time. A tap turns the sound on or off for all of them.
+let demoSound=false;const demoVisible=new Map();
+function demoPick(){let best=null,most=.5;demoVisible.forEach((r,v)=>{if(!v.isConnected){demoVisible.delete(v);return;}if(!document.hidden&&(r>most||(r===most&&!best))){best=v;most=r;}});demoVisible.forEach((r,v)=>{if(v!==best)v.pause();else if(v.paused){v.muted=!demoSound;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}});}
+const demoWatch=new IntersectionObserver(es=>{es.forEach(e=>demoVisible.set(e.target,e.intersectionRatio));demoPick();},{threshold:[0,.25,.5,.6,.75,.9,1]});
+const demoCalm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+new MutationObserver(()=>{document.querySelectorAll('video[data-auto]:not([data-seen])').forEach(v=>{v.dataset.seen='1';v.muted=true;if(demoCalm)v.controls=true;else demoWatch.observe(v);});demoPick();}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('visibilitychange',demoPick);
+document.addEventListener('click',e=>{const t=e.target.closest('video[data-auto],.vsound');if(!t)return;e.stopPropagation();demoSound=!demoSound;document.querySelectorAll('video[data-auto]').forEach(v=>v.muted=!demoSound);document.querySelectorAll('.vsound').forEach(b=>{b.textContent=demoSound?'🔊':'🔇';b.setAttribute('aria-label',demoSound?'Mute':'Unmute');});},true);
+document.addEventListener('loadedmetadata',e=>{const v=e.target;const frame=v.closest&&v.closest('.mrow .mi');if(!frame||!v.videoHeight)return;frame.style.setProperty('--ar',v.videoWidth/v.videoHeight);frame.classList.add('natural');},true);
 function photos(list,key,h=200){
   if(!list||!list.length) return '';
   S.mediaLists[key]=list;
   if(S.settings.dataSaver&&!S.loadedMedia.has(key)) return `<button class="ph" data-a="loadMedia" data-id="${key}" style="width:100%;height:120px;margin-top:10px;color:var(--muted);flex-direction:column;gap:6px;font-size:13px;font-weight:600">${I('image',22)}Data saver on · Tap to load ${list.length>1?list.length+' items':(list[0]&&/\.(mp4|webm)$/i.test(list[0])?'video':'photo')}</button>`;
-  const isVid=x=>/\.(mp4|webm)$/i.test(x);const one=x=>isVid(x)?`${S.settings.autoplay?`<span class="ph" style="height:100%;width:100%;background:#000"><video src="${x}" autoplay muted loop controls playsinline aria-label="Video" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></video></span>`:`<button class="ph" data-a="playVideo" data-src="${x}" aria-label="Play video" style="height:100%;width:100%;padding:0;background:linear-gradient(135deg,var(--surface),var(--bg-deep));flex-direction:column;gap:8px;color:var(--text)"><span style="width:60px;height:60px;border-radius:30px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted)">TAP TO PLAY VIDEO</span></button>`}`:x.startsWith('#')?`<span class="ph" role="img" aria-label="Photo" style="height:100%;width:100%;background:${x}">${I('image',28)}</span>`:`<button class="ph" data-a="lightbox" data-key="${key}" data-src="${x}" aria-label="View photo full screen" style="height:100%;width:100%;padding:0"><img src="${x}" alt="Photo"></button>`;
+  const isVid=x=>/\.(mp4|webm)$/i.test(x);const one=x=>isVid(x)?`${S.settings.autoplay?`<span class="ph" style="height:100%;width:100%;background:#000"><video data-auto src="${x}" muted loop playsinline preload="metadata" aria-label="Video, tap for sound" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;cursor:pointer"></video><button class="vsound" aria-label="${demoSound?'Mute':'Unmute'}">${demoSound?'🔊':'🔇'}</button></span>`:`<button class="ph" data-a="playVideo" data-src="${x}" aria-label="Play video" style="height:100%;width:100%;padding:0;background:linear-gradient(135deg,var(--surface),var(--bg-deep));flex-direction:column;gap:8px;color:var(--text)"><span style="width:60px;height:60px;border-radius:30px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted)">TAP TO PLAY VIDEO</span></button>`}`:x.startsWith('#')?`<span class="ph" role="img" aria-label="Photo" style="height:100%;width:100%;background:${x}">${I('image',28)}</span>`:`<button class="ph" data-a="lightbox" data-key="${key}" data-src="${x}" aria-label="View photo full screen" style="height:100%;width:100%;padding:0"><img src="${x}" alt="Photo"></button>`;
   const por=x=>isVid(x)?!/v[24][.]mp4$/.test(x):(x.startsWith('#')?false:(+((x.match(/p([0-9]+)[.]jpg/)||[])[1])>=201));
   if(list.length===1){const p=por(list[0]);return `<div class="mrow one" style="margin-top:10px"><div class="mi ${p?'por':'lan'}">${one(list[0])}</div></div>`;}
   return `<div class="mrow" role="group" aria-label="${list.length} items, swipe sideways" tabindex="0" style="margin-top:10px">${list.map(x=>`<div class="mi ${por(x)?'por':'lan'}">${one(x)}</div>`).join('')}</div>`;
@@ -1605,7 +1615,7 @@ SC.notifSettings=()=>{const s=S.settings;const row=(k,t,sub)=>`<div class="li" s
 
 SC.dataSettings=()=>{const s=S.settings;
   return `${tb('Data & media')}<div class="scroll nonav"><div class="pad stack">
-  <div class="list"><div class="li"><span class="t"><b>Data saver</b><span>Photos load only when you tap them</span></span>${sw(s.dataSaver,'dataSaver','Data saver')}</div><div class="li"><span class="t"><b>Autoplay videos</b><span>Off saves data. Videos never autoplay in high resolution.</span></span>${sw(s.autoplay,'autoplay','Autoplay videos')}</div></div>
+  <div class="list"><div class="li"><span class="t"><b>Data saver</b><span>Photos load only when you tap them</span></span>${sw(s.dataSaver,'dataSaver','Data saver')}</div><div class="li"><span class="t"><b>Autoplay videos</b><span>Muted, while on screen. Turn off to save data.</span></span>${sw(s.autoplay,'autoplay','Autoplay videos')}</div></div>
   <div class="field"><span class="flabel">Appearance</span><div class="seg" role="radiogroup" aria-label="Appearance">${['system','light','dark'].map(x=>`<button role="radio" aria-checked="${CCTheme.get()===x}" class="${CCTheme.get()===x?'on':''}" data-a="setTheme" data-v="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><span class="hint">System follows your phone or computer setting.</span></div>
   <div class="field"><span class="flabel">Upload quality</span>${seg(['Standard','High'],s.quality,'setSetting','data-k="quality"')}<span class="hint">Standard uploads faster and uses less data.</span></div>
   <div class="list"><div class="li"><span class="t"><b>Simulate offline</b><span>Demo of the no-connection state</span></span>${sw(s.offline,'offline','Simulate offline')}</div></div>
