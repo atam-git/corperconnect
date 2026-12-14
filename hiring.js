@@ -460,26 +460,28 @@ SC.btalent=()=>{const all=talentMatches(),r=S.talentWork?all.filter(t=>hasWork(t
   <div class="hint">Only corpers who turned on “Open to work” appear. You see limited details. Invite them to apply, and you can chat once they do.</div>
   ${invitedList()}
   <div class="row" style="justify-content:space-between;align-items:center"><div class="sec" style="padding:0">${r.length} corper${r.length===1?'':'s'} found</div><button class="chip ${S.talentWork?'on':''}" data-a="talentWork" aria-pressed="${!!S.talentWork}">Has work to show</button></div>
-  ${r.length?r.map(talentCard).join(''):empty('No match','Try fewer words, or a nearby place.')}</div></div>${bnav('btalent')}`;};
+  ${r.length?r.map(t=>talentCard(t)).join(''):empty('No match','Try fewer words, or a nearby place.')}</div></div>${bnav('btalent')}`;};
 function invitedList(){const iv=INVITES.filter(i=>i.biz===S.biz.id&&findTalent(i.to));if(!iv.length)return '';
   return `<div class="sec">Invited · ${iv.length}</div><div class="list">${iv.map(i=>{const a=APPS.find(x=>x.t===i.to&&x.job===i.job),t=findTalent(i.to);
     return li({icon:'send',title:esc(a?t.name:lastInitial(t.name)),sub:`${esc(LISTINGS[i.job].title)} · ${esc(i.when)}`,right:`<span class="tag ${a?'lime':'line'}">${a?'Applied':'Waiting'}</span>`,a:a?'appView':'talentView',data:`data-id="${a?a.id:i.to}"`});}).join('')}</div>`;}
 function talentCard(t,preview=false){const invited=!preview&&INVITES.some(i=>i.to===t.id&&i.biz===S.biz.id),w=workOf(t.id);
-  return `<article class="card stack tcard"><button class="row thead" ${preview?'tabindex="-1"':`data-a="talentView" data-id="${t.id}"`}>${av(t,46)}<span style="flex:1;min-width:0"><b style="display:block">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.degree)} · ${esc(t.school)}</span></span>${invited?'<span class="tag lime">Invited</span>':''}${preview?'':chev}</button>
+  return `<article class="card stack tcard" ${preview?'':`data-a="talentView" data-id="${t.id}"`}><button class="row thead" ${preview?'tabindex="-1"':`data-a="talentView" data-id="${t.id}"`}>${av(t,46)}<span style="flex:1;min-width:0"><b style="display:block">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.degree)} · ${esc(t.school)}</span></span>${invited?'<span class="tag lime">Invited</span>':''}${preview?'':chev}</button>
     ${workStrip(t.id)}
     <span class="row" style="gap:6px;flex-wrap:wrap">${t.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}<span class="tag grey">${esc(t.city)}, ${esc(t.state)}</span></span>
     ${w.link||(!preview&&!invited)?`<span class="row" style="gap:8px;align-items:center;justify-content:space-between">${workLink(t.id)||'<span></span>'}${preview||invited?'':`<button class="btn sm dark" data-a="inviteOpen" data-id="${t.id}" ${bizOn()?'':'disabled'}>Invite</button>`}</span>`:''}</article>`;}
 A.talentSearch=()=>{if(!bizOn())return toast('Your business is suspended. You cannot search.');S.talentQ={deg:v('tdeg'),school:v('tschool'),skill:v('tskill'),where:v('twhere')};render();};
 A.talentClear=()=>{S.talentQ={deg:'',school:'',skill:'',where:''};INIT.btalent();render();};
 A.talentWork=()=>{S.talentWork=!S.talentWork;render();};
-A.talentView=d=>sheet({type:'talentView',id:d.id});
-SH.talentView=s=>{const t=findTalent(s.id),jb=openBizJobs(),inv=jb.length>0&&jb.every(j=>invitedTo(t.id,j.id));
-  return `<div class="row" style="gap:12px;align-items:center">${av(t,56)}<span><b class="hd" style="font-size:20px;display:block">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.city)}, ${esc(t.state)} · ${esc(shortBatch(t.batch))}</span></span></div>
-  <div class="list" style="margin-top:12px">${li({icon:'book',title:esc(t.degree),sub:'Degree'})}${li({icon:'building',title:esc(t.school),sub:'School'})}</div>
-  <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0">${t.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}</div>
-  ${workSection(t.id)}
-  <div class="hint" style="margin-bottom:12px">Full name and chat open after they apply to one of your jobs.</div>
-  <button class="btn lime block" data-a="inviteOpen" data-id="${t.id}" ${inv||!bizOn()?'disabled':''}>${inv?'Invited to all your open jobs':'Invite to apply'}</button><button class="btn block" style="color:var(--muted);margin-top:6px" data-a="closeSheet">Close</button>`;};
+A.talentView=d=>go('talentProfile',{id:d.id});
+// A full page, with the same limits as the search card: no full name or social profile until they apply.
+SC.talentProfile=s=>{const t=findTalent(s.id),jb=openBizJobs(),inv=jb.length>0&&jb.every(j=>invitedTo(t.id,j.id)),some=INVITES.some(i=>i.to===t.id&&i.biz===S.biz.id);
+  return `${tb('Talent')}<div class="scroll" style="padding-bottom:110px"><div class="pad stack" style="gap:14px">
+  <div class="card stack" style="align-items:center;text-align:center;gap:6px;padding:20px">${av(t,84)}<b class="hd" style="font-size:24px">${esc(lastInitial(t.name))}</b><span class="hint">${esc(t.city)}, ${esc(t.state)} · ${esc(shortBatch(t.batch))}</span>${some?'<span class="tag lime">Invited</span>':''}</div>
+  <div class="list">${li({icon:'book',title:esc(t.degree),sub:'Degree'})}${li({icon:'building',title:esc(t.school),sub:'School'})}${li({icon:'clock',title:esc(availOf(t)),sub:'Availability'})}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${t.skills.map(k=>`<span class="tag line">${esc(k)}</span>`).join('')}</div>
+  <div>${workSection(t.id)||'<div class="hint">No work added yet.</div>'}</div>
+  <div class="hint">Full name and chat open after they apply to one of your jobs.</div></div></div>
+  <div class="bottombar"><button class="btn lime block" data-a="inviteOpen" data-id="${t.id}" ${inv||!bizOn()?'disabled':''}>${inv?'Invited to all your open jobs':'Invite to apply'}</button></div>`;};
 A.inviteOpen=d=>{if(!bizOn())return toast('Your business is suspended.');const jobs=openBizJobs().filter(l=>!invitedTo(d.id,l.id));if(!openBizJobs().length){toast('Post a job first, then invite people to it.');return;}if(!jobs.length){toast('Already invited to every open job.');return;}sheet({type:'invite',id:d.id});};
 SH.invite=s=>`<h2>Invite to which job?</h2><div class="list">${openBizJobs().filter(l=>!invitedTo(s.id,l.id)).map(l=>li({icon:'briefcase',title:esc(l.title),sub:esc(l.jobType)+' · '+esc(l.area),a:'sendInvite',data:`data-id="${s.id}" data-j="${l.id}"`,right:chev})).join('')}</div>`;
 A.sendInvite=d=>{if(invitedTo(d.id,d.j))return toast('Already invited to this job.');if(INVITES.filter(i=>i.biz===S.biz.id&&i.when==='Just now').length>=20)return toast('You can send up to 20 invitations a day.');

@@ -58,11 +58,12 @@ function workViewer(){
   return `<div data-theme="dark" style="color:var(--text);position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.96);display:flex;flex-direction:column" role="dialog" aria-modal="true" aria-label="Work viewer">
     <div class="row" style="padding:14px;justify-content:space-between"><span class="tag" style="background:var(--raised)">${i+1} / ${l.length}</span><button class="ib" data-a="workClose" aria-label="Close">${I('x')}</button></div>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 8px">${isClip(w.src)?`<video src="${w.src}" poster="${poster(w.src)}" controls autoplay playsinline style="max-width:100%;max-height:100%"></video>`:`<img src="${w.src}" alt="${esc(w.title||'Work sample')}" style="max-width:100%;max-height:100%;object-fit:contain">`}</div>
-    <div class="row" style="padding:14px 16px 18px;gap:12px;align-items:center">${l.length>1?`<button class="ib" data-a="workStep" data-d="-1" aria-label="Previous">${I('back')}</button>`:''}<span style="flex:1;min-width:0;text-align:center"><b style="display:block">${esc(w.title||'Untitled')}</b><span class="hint">${esc(who_)}</span></span>${l.length>1?`<button class="ib" data-a="workStep" data-d="1" aria-label="Next">${I('chevR')}</button>`:''}</div></div>`;
+    <div class="row" style="padding:14px 16px 18px;gap:12px;align-items:center">${l.length>1?`<button class="ib" data-a="workStep" data-d="-1" aria-label="Previous">${I('back')}</button>`:''}<span style="flex:1;min-width:0;text-align:center"><b style="display:block">${esc(w.title||'Untitled')}</b><span class="hint">${esc(who_)}</span>${topScreen().s==='btalent'&&!S.sheet?`<button class="btn sm lime" style="display:flex;margin:8px auto 0" data-a="workProfile" data-id="${id}">View profile</button>`:''}</span>${l.length>1?`<button class="ib" data-a="workStep" data-d="1" aria-label="Next">${I('chevR')}</button>`:''}</div></div>`;
 }
 {const base=render;render=function(){base.apply(this,arguments);if(S.wv){document.querySelectorAll('#view video').forEach(x=>x.pause());document.getElementById('sheet').insertAdjacentHTML('beforeend',workViewer());}};}
 A.workOpen=d=>{S.wv={id:d.id,i:+d.i};render();};
 A.workClose=()=>{S.wv=null;render();};
+A.workProfile=d=>{S.wv=null;A.talentView(d);};
 A.workStep=d=>{const n=workOf(S.wv.id).items.length;S.wv.i=(S.wv.i+ +d.d+n)%n;render();};
 
 // ---------- Outside links ----------

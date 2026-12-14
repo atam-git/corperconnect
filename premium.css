@@ -196,6 +196,6 @@
 .wlink span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wring{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:17px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:cc-turn .8s linear infinite;box-shadow:0 0 0 40px rgba(0,0,0,.28)}
 @keyframes cc-turn{to{transform:rotate(360deg)}}
-#app .tcard{gap:10px;padding:12px}
+#app .tcard{gap:10px;padding:12px;cursor:pointer}
 .thead{gap:12px;align-items:center;text-align:left;width:100%}
 @media (prefers-reduced-motion:reduce){.draw-outer,.draw-inner,.draw-s1,.draw-s2,.odot::after{animation:none}.refreshing .hm-draw{display:none}}
