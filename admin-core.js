@@ -65,7 +65,7 @@ function ferr(id,msg){const e=$('err-'+id);if(e)e.textContent=msg||'';const i=$(
 // ---------- Auth views ----------
 function authView(){
   const a=S.auth;
-  const brand=`<div class="brand"><b>C</b><span>Corpers Connect<small style="display:block;font-family:Inter;font-size:10px;letter-spacing:1px;color:var(--orange-text);text-transform:uppercase">Admin console</small></span></div>`;
+  const brand=`<div class="brand"><img src="icons/favicon.svg" alt="" width="30" height="30"><span>Corpers Connect<small style="display:block;font-family:Inter;font-size:10px;letter-spacing:1px;color:var(--orange-text);text-transform:uppercase">Admin console</small></span></div>`;
   if(S.step==='login') return `<div class="auth"><div class="box">${brand}<h1 class="hd" style="font-size:26px;margin:0 0 6px">Sign in</h1><p class="muted" style="margin:0 0 18px">Staff only. Admins are invited.</p>
    ${field('Work email','a-email',{type:'email',v:a.email})}${field('Password','a-pass',{type:'password',v:'demo-password'})}<div class="err" style="margin-bottom:8px">${esc(a.err)}</div>
    <button class="btn lime block" data-a="login">Sign in</button>
@@ -89,7 +89,7 @@ function allowed(route){const n=NEED[route];return !n||canAny(...n);}
 
 function shell(){
   const p=persona();
-  const side=`<aside class="side ${S.sideOpen?'open':''}" aria-label="Main navigation"><div class="brand"><b>C</b><span>Corpers Connect<small>Admin</small></span></div>
+  const side=`<aside class="side ${S.sideOpen?'open':''}" aria-label="Main navigation"><div class="brand"><img src="icons/favicon.svg" alt="" width="30" height="30"><span>Corpers Connect<small>Admin</small></span></div>
   <nav>${NAV.map(([g,items])=>{const vis=items.filter(i=>i[3]());return vis.length?`<div class="grp">${g}</div>${vis.map(([id,label,ic,,cnt])=>{const c=cnt?cnt():0;return `<button class="nav-i ${S.route===id?'on':''}" data-a="go" data-v="${id}" ${S.route===id?'aria-current="page"':''}>${I(ic,18)}<span>${label}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`;}).join('')}`:'';}).join('')}</nav>
   <div class="foot">${themeSeg()}Signed in as<br><b class="soft">${esc(p.name)}</b><br>${p.roles.map(r=>roleOf(r)?.name).join(', ')}</div></aside>`;
   const top=`<header class="top"><button class="menu-btn" data-a="toggleSide" aria-label="Menu">${I('menu',20)}</button>

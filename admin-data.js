@@ -1,5 +1,5 @@
 // Sample data for the admin prototype. Nothing is saved or sent.
-const COL=['#C8F169','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5','#FDA4AF'];
+const COL=['#07B158','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5','#FDA4AF'];
 
 // ---------- Permissions and roles ----------
 const PERMS=[
@@ -300,7 +300,7 @@ const SIGNUPS=[820,910,870,1020,1180,1240,1100,980,1320,1410,1380,1260,1500,1620
 const DAU=[9200,9600,9400,10100,11200,11800,11000,10400,12100,12900,12600,12000,13400,14100];
 const RETENTION=[['Batch B 2026',72,48,34],['Batch A 2026',68,44,31],['Batch C 2025',60,38,29],['Awaiting deployment',55,30,18]];
 const LIST_BY_KIND=[['Jobs',128],['Items',342],['Accommodation',214],['Events',96]];
-const MIX=[['Social posts',66,'#C8F169'],['Items',9,'#FFD66B'],['Accommodation',8,'#FF8A3D'],['Jobs',7,'#8FB3FF'],['Events',6,'#F7B2D9'],['Announcements',4,'#B8E1C5']];
+const MIX=[['Social posts',66,'#07B158'],['Items',9,'#FFD66B'],['Accommodation',8,'#FF8A3D'],['Jobs',7,'#8FB3FF'],['Events',6,'#F7B2D9'],['Announcements',4,'#B8E1C5']];
 const MIX7=[['Social posts',68],['Items',8],['Accommodation',8],['Jobs',6],['Events',6],['Announcements',4]];
 const MOD_STATS=[['Reports this week',184],['Median time to first review','9 h'],['High priority within 24 h','96%'],['Auto-hidden listings',23],['Confirmed scams',11],['Appeals overturned','14%']];
 

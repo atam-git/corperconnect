@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Corpers Connect — NYSC social network and opportunity marketplace">
 <meta name="twitter:image" content="https://corperconnect-cn.vercel.app/media/og-image.png">
-<link rel="stylesheet" href="theme.css"><script src="theme.js"></script>
+<link rel="stylesheet" href="theme.css"><script src="theme.js"></script><script src="brand.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ a{color:var(--accent-text)}
 .nav.dxo{display:none}
 .nav .dx{display:none}
 .nav .sep{height:1px;background:var(--line);margin:6px 10px;flex:none}
-#app .fab{position:absolute;right:16px;bottom:92px;width:56px;height:56px;border-radius:28px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px var(--shadow);z-index:6}
+#app .fab{position:absolute;right:16px;bottom:92px;width:56px;height:56px;border-radius:28px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px var(--shadow);z-index:6}
 @media (min-width:640px){
   #app .fab{display:none}
   #app{--col:640px;--shift:0px;--navw:56px;--rail:300px;background:var(--bg-deep)}
@@ -123,7 +123,7 @@ a{color:var(--accent-text)}
 .topbar{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;min-height:64px}
 .topbar h1{flex:1;margin:0;font-size:20px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:44px;height:44px;border-radius:15px;background:var(--surface);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
-.ib.lime{background:#C8F169;color:var(--ink)}
+.ib.lime{background:#07B158;color:var(--ink)}
 .dot{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:5px;background:#FF8A3D}
 .nav button{position:relative}
 .nav .bdg{top:3px;right:calc(50% - 24px)}
@@ -137,7 +137,7 @@ a{color:var(--accent-text)}
 .chip{height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line);color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap;flex:none}
 .chip.on{background:var(--inv-bg);color:var(--inv-fg);border-color:var(--inv-bg);font-weight:700}
 .btn{height:50px;border-radius:25px;padding:0 20px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;flex:none}
-.btn.lime{background:#C8F169;color:var(--ink)}
+.btn.lime{background:#07B158;color:var(--ink)}
 .btn.light{background:var(--inv-bg);color:var(--inv-fg)}
 .btn.dark{background:var(--raised);color:var(--text)}
 .btn.outline{border:1px solid var(--line2);color:var(--text)}
@@ -147,9 +147,9 @@ a{color:var(--accent-text)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .pill{height:40px;padding:0 12px;border-radius:20px;background:var(--raised);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--text);flex:none}
 .pill.on-like{background:#FF8A3D;color:var(--ink)}
-.pill.on-lime{background:#C8F169;color:var(--ink)}
+.pill.on-lime{background:#07B158;color:var(--ink)}
 .tag{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.tag.lime{background:#C8F169;color:var(--ink)}
+.tag.lime{background:#07B158;color:var(--ink)}
 .tag.orange{color:var(--orange-text);padding:0}
 .tag.oranges{background:#FF8A3D;color:var(--ink)}
 .tag.line{border:1px solid var(--line2);color:var(--soft);padding:3px 8px}
@@ -174,8 +174,8 @@ select.inp option{background:var(--surface)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding:13px 14px;font-weight:600;font-size:14px;color:var(--muted);position:relative;white-space:nowrap;transition:color .2s ease}
 .tabs button[aria-selected="true"]{color:var(--text)}
-.tabs button[aria-selected="true"]::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;border-radius:2px;background:#C8F169}
-[data-theme="light"] .tabs button[aria-selected="true"]::after{background:#6E9E00}
+.tabs button[aria-selected="true"]::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;border-radius:2px;background:#07B158}
+[data-theme="light"] .tabs button[aria-selected="true"]::after{background:#0A8F4A}
 .seg{display:flex;background:var(--surface);border-radius:16px;padding:4px;gap:4px}
 .seg button{flex:1;height:40px;border-radius:12px;font-weight:600;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--inv-bg);color:var(--inv-fg)}
@@ -191,11 +191,11 @@ select.inp option{background:var(--surface)}
 .li .ico{width:36px;height:36px;border-radius:12px;background:var(--raised);display:flex;align-items:center;justify-content:center;flex:none}
 .sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:var(--muted);transition:left .2s}
-.sw.on{background:#C8F169}.sw.on::after{left:23px;background:var(--ink)}
+.sw.on{background:#07B158}.sw.on::after{left:23px;background:var(--ink)}
 .nav{position:absolute;left:16px;right:16px;bottom:18px;height:66px;border-radius:33px;background:var(--raised);display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 10px 30px var(--shadow);z-index:5}
 .nav button{width:50px;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
 .nav button.on{background:var(--inv-bg);color:var(--inv-fg)}
-.nav button.create{background:#C8F169;color:var(--ink)}
+.nav button.create{background:#07B158;color:var(--ink)}
 #sheet:empty{display:none}
 .sheet-wrap{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:20;display:flex;align-items:flex-end;animation:fade .15s}
 .sheet{width:100%;max-height:90%;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 16px 28px;animation:up .22s ease-out;scrollbar-width:none}
@@ -214,12 +214,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke
 .empty b{display:block;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:18px;margin-bottom:4px}
 .steps{display:flex;gap:6px;padding:0 16px}
 .steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
-.steps span.on{background:#C8F169}
+.steps span.on{background:#07B158}
 .opt{width:100%;text-align:left;display:flex;gap:12px;align-items:center;padding:14px;border-radius:20px;background:var(--surface);border:1.5px solid var(--surface)}
 .opt.on{border-color:var(--accent-border);background:var(--bubble)}
 .radio{width:22px;height:22px;border-radius:11px;border:2px solid var(--line3);flex:none;display:flex;align-items:center;justify-content:center}
 .opt.on .radio,.radio.on{border-color:var(--accent-border)}
-.opt.on .radio::after,.radio.on::after{content:'';width:10px;height:10px;border-radius:5px;background:#C8F169}
+.opt.on .radio::after,.radio.on::after{content:'';width:10px;height:10px;border-radius:5px;background:#07B158}
 @media (max-width:639px){.nav{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s}#app.nav-hide .nav{transform:translateY(calc(100% + 36px));opacity:0;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){.nav{transition:none!important}}
 .mrow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;margin-right:-14px;padding-right:14px;scroll-padding-left:0}
@@ -242,7 +242,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke
 .tl::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .m{position:relative;padding:0 0 18px}
 .tl .m::before{content:'';position:absolute;left:-24px;top:3px;width:14px;height:14px;border-radius:7px;background:var(--bg);border:2px solid var(--line3)}
-.tl .m.v::before{background:#C8F169;border-color:var(--accent-border)}
+.tl .m.v::before{background:#07B158;border-color:var(--accent-border)}
 .tl .m.p::before{border-color:#FF8A3D}
 .otp{letter-spacing:14px;text-align:center;font-size:26px;font-family:'Space Grotesk',sans-serif;font-weight:700;height:64px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -260,7 +260,7 @@ const STATUSES=[
   ['Serving','Done with camp, serving at my PPA'],
   ['Completed','I have passed out']
 ];
-const COLORS=['#C8F169','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5'];
+const COLORS=['#07B158','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5'];
 
 const USERS={
   amaka:{id:'amaka',name:'Amaka Okafor',username:'amaka.ok',initials:'AO',color:'#FF8A3D',batch:'Batch B 2026',camp:'Kano Orientation Camp',state:'Kano',status:'In camp',verified:true,bio:'Platoon 3. Lawyer in training. Professional jollof critic.',followers:1240,following:310,followsMe:true},
@@ -274,7 +274,7 @@ const USERS={
 };
 
 const COMM={
-  'kano-camp':{id:'kano-camp',name:'Kano Orientation Camp',official:true,category:'Batch & camp',sub:'Batch B 2026',members:2140,today:86,joined:true,join:'open',color:'#C8F169',initials:'KC',desc:'The official space for Batch B 2026 corps members at the Kano orientation camp. Updates, questions and camp life.',rules:['Be respectful to every corps member.','Only admins and moderators post official notices.','No selling here. Use Marketplace.','Report anything that looks like a scam.'],mods:['ibrahim','amaka'],pinned:['Swearing-in ceremony schedule and kit checklist. Read before Thursday.','Lost and found is at the camp clinic, not the admin block.']},
+  'kano-camp':{id:'kano-camp',name:'Kano Orientation Camp',official:true,category:'Batch & camp',sub:'Batch B 2026',members:2140,today:86,joined:true,join:'open',color:'#07B158',initials:'KC',desc:'The official space for Batch B 2026 corps members at the Kano orientation camp. Updates, questions and camp life.',rules:['Be respectful to every corps member.','Only admins and moderators post official notices.','No selling here. Use Marketplace.','Report anything that looks like a scam.'],mods:['ibrahim','amaka'],pinned:['Swearing-in ceremony schedule and kit checklist. Read before Thursday.','Lost and found is at the camp clinic, not the admin block.']},
   'batch-b-26':{id:'batch-b-26',name:'Batch B 2026',official:true,category:'Batch & camp',sub:'Nationwide',members:48210,today:1204,joined:true,join:'open',color:'#FFD66B',initials:'B26',desc:'Every Batch B 2026 corps member across Nigeria, from camp to passing out and beyond.',rules:['Be respectful.','No impersonating NYSC officials.','Keep listings in Marketplace.'],mods:['zainab'],pinned:['Welcome to Batch B 2026. Find your camp community from the Community tab.']},
   'kano-cms':{id:'kano-cms',name:'Kano Corps Members',official:true,category:'Location',sub:'Kano State',members:6320,today:140,joined:true,join:'open',color:'#B8E1C5',initials:'KN',desc:'Every corps member currently serving in Kano State. Local tips, CDS updates and meetups.',rules:['Be respectful.','Verify before you share “official” news.'],mods:['musa'],pinned:['CDS groups meet weekly. Check your LGA’s day before you plan travel.']},
   'tech-corpers':{id:'tech-corpers',name:'Tech Corpers',official:false,category:'Tech',sub:'Nationwide',members:12400,today:310,joined:false,join:'open',color:'#8FB3FF',initials:'TC',desc:'Developers, designers and tech-curious corpers. Share projects, ask questions, find people to build with.',rules:['No spam or referral links.','Be kind to beginners.'],mods:['tunde'],pinned:['Introduce yourself: name, state, what you’re building.']},
@@ -355,7 +355,7 @@ const TRENDING=[['#SwearingIn','12.4k posts'],['#CampFood','8.1k posts'],['#PPAS
 const TAKEN=['amaka.ok','ibro.bello','fatima.nuhu','musa.sani','tunde.dev','zee.lawal','emeka.shoots','kemi.b','admin','nysc','official'];
 // ===== Extra sample data (people, communities, posts, listings, events, notifications) =====
 (function(){
-const COL=['#C8F169','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5','#FDA4AF'];
+const COL=['#07B158','#FF8A3D','#8FB3FF','#F7B2D9','#FFD66B','#C4B5FD','#7DD3FC','#B8E1C5','#FDA4AF'];
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const IMG=n=>'media/img/p'+n+'.jpg', VID=n=>'media/vid/v'+n+'.mp4';
 
@@ -401,7 +401,7 @@ C('lagos-cms','Lagos Corps Members',true,'Location','Lagos State',11800,420,true
 C('fct-cms','FCT Corps Members',true,'Location','Abuja',9400,260,true,'open','#F7B2D9','FC','Corps members serving in the FCT. Events, rent and jobs around Abuja.',['Be respectful.','Beware of agency scams.'],['aisha'],['FCT CDS directory updated this month.']);
 C('rivers-cms','Rivers Corps Members',true,'Location','Rivers State',5200,95,true,'open','#8FB3FF','RV','Corps members serving in Rivers State.',['Be respectful.'],['chidera'],['Port Harcourt meetup coming this Saturday.']);
 C('oyo-cms','Oyo Corps Members',true,'Location','Oyo State',4100,72,true,'open','#FDA4AF','OY','Corps members serving in Oyo State. Ibadan food tours and CDS.',['Be respectful.'],['kemi'],['Amala Thursday is tradition now.']);
-C('job-leads','Job Leads Nationwide',false,'Business','Nationwide',21800,540,true,'open','#C8F169','JL','Share and find jobs, gigs and internships. Always say who the employer is. Never ask for money.',['Name the employer and the pay.','No pay-to-apply listings. Ever.','Use the Jobs tab for formal listings.'],['victor','aisha'],['Never pay a fee to get a job. Report anyone who asks.']);
+C('job-leads','Job Leads Nationwide',false,'Business','Nationwide',21800,540,true,'open','#07B158','JL','Share and find jobs, gigs and internships. Always say who the employer is. Never ask for money.',['Name the employer and the pay.','No pay-to-apply listings. Ever.','Use the Jobs tab for formal listings.'],['victor','aisha'],['Never pay a fee to get a job. Report anyone who asks.']);
 C('corper-market','Corpers Marketplace Hub',false,'Business','Nationwide',15600,420,true,'open','#FFD66B','CM','Buy and sell second-hand items, kits and gadgets between corpers.',['Post price and area.','Meet in public places.','Mark items sold.'],['ahmed'],['Meet at public places and inspect before paying.']);
 C('entrepreneurs','Corper Entrepreneurs',false,'Business','Nationwide',8700,190,false,'open','#FF8A3D','CE','Side hustles, small businesses and startup talk for corpers.',['No pyramid schemes.','Share lessons, not just promos.'],['chidera'],['Weekly “what are you building” thread.']);
 C('abuja-roommates','Abuja Roommates',false,'Accommodation','FCT',4900,110,false,'open','#B8E1C5','AR','Find a roommate or hand over an apartment in Abuja.',['Post area, rent and fees.','Never pay before inspecting.'],['aisha'],['Agency fees in Abuja are negotiable. Ask.']);
@@ -413,7 +413,7 @@ C('foodies','Corper Foodies',false,'Interest','Nationwide',9100,260,false,'open'
 C('fitness','Fitness Corpers',false,'Interest','Nationwide',4300,90,false,'open','#B8E1C5','FT','Morning runs, gym tips and accountability partners.',['Be kind.'],['david'],['Weekend runs list by state.']);
 C('fashion','Style & Thrift',false,'Creative','Nationwide',5100,120,false,'open','#FDA4AF','ST','Ankara, thrift finds and tailor recommendations.',['Credit tailors.'],['kelechi'],['Tailor directory by state.']);
 C('nasarawa-lga','Corps Members in Nasarawa LGA',false,'Location','Nasarawa',410,12,false,'request','#8FB3FF','NL','A small community for corpers serving in Nasarawa LGA.',['Local tips only.'],['musa'],['CDS day is Thursday.']);
-C('redeploy','Redeployment Help Desk',false,'Location','Nationwide',3300,70,false,'open','#C8F169','RD','Questions and answers about redeployment, paperwork and settling in a new state.',['Share your experience, not rumours.'],['zainab'],['Keep copies of every letter.']);
+C('redeploy','Redeployment Help Desk',false,'Location','Nationwide',3300,70,false,'open','#07B158','RD','Questions and answers about redeployment, paperwork and settling in a new state.',['Share your experience, not rumours.'],['zainab'],['Keep copies of every letter.']);
 C('alumni-net','Alumni Network',false,'Batch & camp','Nationwide',12600,210,false,'open','#C4B5FD','AN','After passing out: careers, reunions and friends you made in camp.',['Share jobs in Jobs tab.'],['victor'],['Quarterly reunion calendar.']);
 C('music','Corpers Who Make Music',false,'Creative','Nationwide',2200,48,false,'open','#FFD66B','MU','Singers, producers and DJs. Share your tracks.',['Credit your producers.'],['femi'],['Cultural night rehearsals this week.']);
 C('ppa-stories','PPA Stories',false,'Interest','Nationwide',17500,330,false,'open','#FF8A3D','PS','The good, the funny and the unbelievable from corpers’ places of primary assignment.',['No naming individuals in complaints.'],['zainab'],['Be kind: your PPA story may be someone’s lesson.']);
@@ -634,7 +634,7 @@ FEED.length=0;FEED.push(...out);
 const S={
   stack:[{s:'welcome'}],
   verif:'unverified',            // unverified | pending | verified | rejected
-  me:{id:'me',name:'Chidi Okeke',username:'chidi.ok',initials:'CO',color:'#C8F169',bio:'Batch B ’26 at Kano camp. Tech corper. Football on weekends.',batch:'Batch B 2026',stream:'Stream 1',camp:'Kano Orientation Camp',state:'Kano',lga:'',ppa:'',status:'In camp',photo:null,interests:['Tech','Football'],followers:146,email:'chidi@example.com',phone:'',history:[],milestones:[],redeploy:null,alumniReq:false,callup:''},
+  me:{id:'me',name:'Chidi Okeke',username:'chidi.ok',initials:'CO',color:'#07B158',bio:'Batch B ’26 at Kano camp. Tech corper. Football on weekends.',batch:'Batch B 2026',stream:'Stream 1',camp:'Kano Orientation Camp',state:'Kano',lga:'',ppa:'',status:'In camp',photo:null,interests:['Tech','Football'],followers:146,email:'chidi@example.com',phone:'',history:[],milestones:[],redeploy:null,alumniReq:false,callup:''},
   homeFilter:'For You', exploreTab:'For You', exploreState:'All', explorePrice:'Any', q:'',
   commView:'Joined', commCat:'All', commQ:'', commTab:{},
   notifTab:'All', profileTab:'Posts', userTab:{}, followTab:'Followers',
@@ -762,7 +762,7 @@ function cav(c,sz=48){
 function vb(u,sz=16){
   const ok=u.id==='me'?verified():u.verified;
   if(!ok) return '';
-  return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="Verified corps member" style="flex:none"><circle cx="12" cy="12" r="10" fill="#C8F169"/><path d="m8 12 3 3 5-6" fill="none" stroke="#0F1211" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="Verified corps member" style="flex:none"><circle cx="12" cy="12" r="10" fill="#07B158"/><path d="m8 12 3 3 5-6" fill="none" stroke="#0F1211" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function statusTag(u){
   if(u.status==='Completed') return '<span class="tag blue">Alumni</span>';
@@ -834,7 +834,7 @@ function photos(list,key,h=200){
   if(!list||!list.length) return '';
   S.mediaLists[key]=list;
   if(S.settings.dataSaver&&!S.loadedMedia.has(key)) return `<button class="ph" data-a="loadMedia" data-id="${key}" style="width:100%;height:120px;margin-top:10px;color:var(--muted);flex-direction:column;gap:6px;font-size:13px;font-weight:600">${I('image',22)}Data saver on · Tap to load ${list.length>1?list.length+' items':(list[0]&&/\.(mp4|webm)$/i.test(list[0])?'video':'photo')}</button>`;
-  const isVid=x=>/\.(mp4|webm)$/i.test(x);const one=x=>isVid(x)?`${S.settings.autoplay?`<span class="ph" style="height:100%;width:100%;background:#000"><video data-auto src="${x}" ${x.startsWith('media/')?`poster="${x.replace('.mp4','.jpg')}"`:''} muted loop playsinline preload="none" aria-label="Video, tap for sound" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;cursor:pointer"></video><button class="vsound" aria-label="${demoSound?'Mute':'Unmute'}">${I(demoSound?'volume':'muted',20)}</button></span>`:`<button class="ph" data-a="playVideo" data-src="${x}" aria-label="Play video" style="height:100%;width:100%;padding:0;background:linear-gradient(135deg,var(--surface),var(--bg-deep));flex-direction:column;gap:8px;color:var(--text)"><span style="width:60px;height:60px;border-radius:30px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted)">TAP TO PLAY VIDEO</span></button>`}`:x.startsWith('#')?`<span class="ph" role="img" aria-label="Photo" style="height:100%;width:100%;background:${x}">${I('image',28)}</span>`:`<button class="ph" data-a="lightbox" data-key="${key}" data-src="${x}" aria-label="View photo full screen" style="height:100%;width:100%;padding:0"><img src="${x}" alt="Photo"></button>`;
+  const isVid=x=>/\.(mp4|webm)$/i.test(x);const one=x=>isVid(x)?`${S.settings.autoplay?`<span class="ph" style="height:100%;width:100%;background:#000"><video data-auto src="${x}" ${x.startsWith('media/')?`poster="${x.replace('.mp4','.jpg')}"`:''} muted loop playsinline preload="none" aria-label="Video, tap for sound" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;cursor:pointer"></video><button class="vsound" aria-label="${demoSound?'Mute':'Unmute'}">${I(demoSound?'volume':'muted',20)}</button></span>`:`<button class="ph" data-a="playVideo" data-src="${x}" aria-label="Play video" style="height:100%;width:100%;padding:0;background:linear-gradient(135deg,var(--surface),var(--bg-deep));flex-direction:column;gap:8px;color:var(--text)"><span style="width:60px;height:60px;border-radius:30px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted)">TAP TO PLAY VIDEO</span></button>`}`:x.startsWith('#')?`<span class="ph" role="img" aria-label="Photo" style="height:100%;width:100%;background:${x}">${I('image',28)}</span>`:`<button class="ph" data-a="lightbox" data-key="${key}" data-src="${x}" aria-label="View photo full screen" style="height:100%;width:100%;padding:0"><img src="${x}" alt="Photo"></button>`;
   const por=x=>isVid(x)?!/v([3-8]|10)[.]mp4$/.test(x):(x.startsWith('#')?false:(+((x.match(/p([0-9]+)[.]jpg/)||[])[1])>=201));
   if(list.length===1){const p=por(list[0]);return `<div class="mrow one" style="margin-top:10px"><div class="mi ${p?'por':'lan'}">${one(list[0])}</div></div>`;}
   return `<div class="mrow" role="group" aria-label="${list.length} items, swipe sideways" tabindex="0" style="margin-top:10px">${list.map(x=>`<div class="mi ${por(x)?'por':'lan'}">${one(x)}</div>`).join('')}</div>`;
@@ -852,7 +852,7 @@ function pollBlock(p){
 function postCard(p,full=false){
   if(p.type==='announcement'){
     const c=COMM[p.community];
-    return `<article class="card" style="background:#C8F169;color:var(--ink);padding:16px 18px">
+    return `<article class="card" style="background:#07B158;color:var(--ink);padding:16px 18px">
       <div class="row" style="justify-content:space-between"><span style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:6px">${I('megaphone',14)}Official · ${esc(c.name)}</span><span style="font-size:12px;font-weight:600">${p.time}</span></div>
       <p class="hd" style="margin:8px 0 0;font-weight:700;font-size:20px;line-height:1.2">${esc(p.text)}</p>
       <button data-a="go" data-s="communityDetail" data-id="${c.id}" style="margin-top:10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px;min-height:32px">Open community ${I('chevR',14)}</button></article>`;
@@ -917,7 +917,7 @@ function itemTile(l){
 function eventCard(e){
   const off=e.status!=='Upcoming';
   return `<button class="card" data-a="openEvent" data-id="${e.id}" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:12px">
-    <span style="width:64px;height:76px;border-radius:18px;background:${off?'var(--line)':'#C8F169'};color:${off?'var(--muted)':'var(--ink)'};display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span class="hd" style="font-size:26px;font-weight:700;line-height:1">${e.day}</span><span style="font-size:11px;font-weight:800;letter-spacing:1px">${e.mon}</span></span>
+    <span style="width:64px;height:76px;border-radius:18px;background:${off?'var(--line)':'#07B158'};color:${off?'var(--muted)':'var(--ink)'};display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none"><span class="hd" style="font-size:26px;font-weight:700;line-height:1">${e.day}</span><span style="font-size:11px;font-weight:800;letter-spacing:1px">${e.mon}</span></span>
     <span style="flex:1;min-width:0;display:block">
       <span class="tag orange">Event${off?' · '+e.status:''}</span>
       <span style="display:block;font-weight:600;font-size:15px;margin-top:3px;${off?'text-decoration:line-through;color:var(--muted)':''}">${esc(e.title)}</span>
@@ -981,21 +981,21 @@ function toast(m){const el=document.createElement('div'); el.className='toast'; 
 // ---------- Screens ----------
 const SC={}, INIT={};
 const steps=n=>`<div class="steps" aria-label="Step ${n} of 3">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</div>`;
-const checkbox=(on,k,label)=>`<button data-a="toggleDraft" data-k="${k}" role="checkbox" aria-checked="${!!on}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:44px;font-size:14px;line-height:1.45;color:var(--soft)"><span style="width:22px;height:22px;border-radius:7px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;${on?'background:#C8F169;color:var(--ink)':'border:2px solid var(--line3)'}">${on?I('check',14,'stroke-width="3"'):''}</span><span>${label}</span></button>`;
+const checkbox=(on,k,label)=>`<button data-a="toggleDraft" data-k="${k}" role="checkbox" aria-checked="${!!on}" style="display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:44px;font-size:14px;line-height:1.45;color:var(--soft)"><span style="width:22px;height:22px;border-radius:7px;flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;${on?'background:#07B158;color:var(--ink)':'border:2px solid var(--line3)'}">${on?I('check',14,'stroke-width="3"'):''}</span><span>${label}</span></button>`;
 const swRow=(k,title,sub,on)=>`<button class="li" data-a="toggleDraft" data-k="${k}" role="switch" aria-checked="${!!on}"><span class="t"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</span><span class="sw ${on?'on':''}" aria-hidden="true"></span></button>`;
 
 // ===== Onboarding =====
 SC.welcome=()=>`<div class="scroll nonav w-page" style="display:flex;flex-direction:column;padding:26px 20px 24px">
-  <div class="row w-logo" style="gap:8px"><span class="av" style="width:36px;height:36px;border-radius:12px;background:#C8F169;font-size:19px">C</span><span class="hd" style="font-weight:700;font-size:22px">Corpers Connect</span></div>
+  <div class="row w-logo" style="gap:8px">${brandMark('wm')}<span class="hd" style="font-weight:700;font-size:22px">Corpers Connect</span></div>
   <div class="w-art" style="position:relative;height:280px;margin:18px 0 6px" aria-hidden="true">
-    <div style="position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:105px;background:#C8F169;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="hd" style="font-size:40px;font-weight:700;line-height:1">Batch B</span><span class="hd" style="font-size:40px;font-weight:700;line-height:1">’26</span><span style="font-size:12px;font-weight:800;letter-spacing:1px;margin-top:6px">CAMP · PPA · ALUMNI</span></div>
+    <div style="position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:105px;background:#07B158;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="hd" style="font-size:40px;font-weight:700;line-height:1">Batch B</span><span class="hd" style="font-size:40px;font-weight:700;line-height:1">’26</span><span style="font-size:12px;font-weight:800;letter-spacing:1px;margin-top:6px">CAMP · PPA · ALUMNI</span></div>
     <div style="position:absolute;left:4px;top:10px">${av(USERS.amaka,56)}</div>
     <div style="position:absolute;right:4px;top:64px">${av(USERS.tunde,48)}</div>
     <div style="position:absolute;left:20px;bottom:6px">${av(USERS.ibrahim,46)}</div>
     <div style="position:absolute;right:0;bottom:28px">${av(USERS.zainab,60)}</div>
     <div style="position:absolute;left:44px;bottom:-6px;transform:rotate(-5deg);background:#FF8A3D;color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:14px">Platoon 3, we move!</div>
     <div style="position:absolute;right:30px;top:-4px;transform:rotate(4deg);background:var(--raised);font-weight:600;font-size:13px;padding:8px 12px;border-radius:14px">Self-contain · ₦180k/yr</div>
-    <div style="position:absolute;right:18px;bottom:-8px;transform:rotate(3deg);background:#C8F169;color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:14px">Hiring: junior dev</div>
+    <div style="position:absolute;right:18px;bottom:-8px;transform:rotate(3deg);background:#07B158;color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:14px">Hiring: junior dev</div>
   </div>
   <h1 class="hd w-h" style="font-size:40px;line-height:1;margin:8px 0 12px;font-weight:700">Your service year, together.</h1>
   <p class="muted w-p" style="font-size:16px;line-height:1.5;margin:0 0 22px">Share camp life. Find everything you need.</p>
@@ -1029,7 +1029,7 @@ SC.otp=()=>`${tb('')}<div class="scroll nonav" style="padding:0 20px"><div class
   <button class="btn block" style="color:var(--muted);height:44px" data-a="resend">Resend code</button></div></div>`;
 
 INIT.profileSetup=()=>{S.draft={name:'',username:'',bio:'',photo:S.me.photo};};
-SC.profileSetup=()=>{const d=S.draft;const pv={photo:d.photo,initials:initials(d.name||'?'),color:'#C8F169'};
+SC.profileSetup=()=>{const d=S.draft;const pv={photo:d.photo,initials:initials(d.name||'?'),color:'#07B158'};
   return `${tb('',{right:steps(1).replace('class="steps"','class="steps" style="flex:1;padding:0 8px 0 0"')})}<div class="scroll nonav" style="padding:0 20px 24px"><div class="stack" style="gap:16px">
   <div><h1 class="hd" style="font-size:30px;margin:0 0 6px">Set up your profile</h1><p class="muted" style="margin:0">This is how other corpers will find you.</p></div>
   <div class="row" style="gap:16px"><label for="pf" style="cursor:pointer">${av(pv,84)}</label><div><label for="pf" class="btn sm dark" style="cursor:pointer">${I('camera',16)}${d.photo?'Change photo':'Add photo'}</label><div class="hint" style="margin-top:6px">Optional for now.</div></div><input type="file" id="pf" accept="image/*" class="vh" data-file="draftPhoto"></div>
@@ -1054,7 +1054,7 @@ SC.journey=t=>{const d=S.draft,edit=d.mode==='edit';
 INIT.verify=p=>{S.draft={callup:S.me.callup||'',docName:'',docUrl:'',from:p.t||'later'};};
 SC.verify=t=>{const d=S.draft,ob=d.from==='onboarding';const awaiting=S.me.status==='Awaiting deployment';
   return `${tb(ob?'':'Verify membership',{right:ob?steps(3).replace('class="steps"','class="steps" style="flex:1;padding:0 8px 0 0"'):''})}<div class="scroll nonav" style="padding:0 20px 24px"><div class="stack" style="gap:16px">
-  <span class="av" style="width:64px;height:64px;border-radius:22px;background:#C8F169">${I('shieldCheck',30)}</span>
+  <span class="av" style="width:64px;height:64px;border-radius:22px;background:#07B158">${I('shieldCheck',30)}</span>
   <div><h1 class="hd" style="font-size:30px;margin:0 0 6px">Verify you’re a corps member</h1><p class="muted" style="margin:0;line-height:1.5">Verification unlocks official batch and camp communities, listings and events. It confirms membership only. It doesn’t vouch for everything a member posts.</p></div>
   ${awaiting?`<div class="card" style="border:1px dashed var(--line3);background:transparent"><b>Verify after deployment</b><div class="hint" style="margin-top:4px">You can submit once your call-up letter arrives. Until then you can browse, follow people and post in public spaces.</div></div>
   <button class="btn lime block" data-a="verifySkip">Continue</button>`:`
@@ -1100,7 +1100,7 @@ function homeItems(){
   if(f==='My Batch') it=it.filter(r=>{const o=refObj(r),a=refAuthor(r);return r.k==='post'?(o.batch||(a&&user(a).batch===S.me.batch)):(a&&user(a).batch===S.me.batch);});
   if(f==='My State') it=it.filter(r=>refObj(r).state===S.me.state);
   if(f==='Following') it=it.filter(r=>{const a=refAuthor(r);return a&&(a==='me'||S.following.has(a));});
-  if(f==='For You'){let an=0;it=it.map((r,i)=>({r,k:(r.k==='post'&&refObj(r).type==='announcement'&&an++<2)?i-500:(S.following.has(refAuthor(r))?i-2.5:i)})).sort((a,b)=>a.k-b.k).map(x=>x.r);}
+  if(f==='For You'){let an=0;it=it.map((r,i)=>({r,k:(r.k==='post'&&refObj(r).author==='me'&&refObj(r).time==='Just now')?i-1000:(r.k==='post'&&refObj(r).type==='announcement'&&an++<2)?i-500:(S.following.has(refAuthor(r))?i-2.5:i)})).sort((a,b)=>a.k-b.k).map(x=>x.r);}
   return it;
 }
 function feedItem(r){return r.k==='post'?postCard(POSTS[r.id]):r.k==='listing'?listingCard(LISTINGS[r.id]):eventCard(EVENTS[r.id]);}
@@ -1119,9 +1119,9 @@ SC.home=()=>{
   const items=homeItems();
   const emp={'Following':empty('Nothing from people you follow yet','Follow corpers from your camp and state to see their posts here.',`<button class="btn sm lime" data-a="tab" data-t="explore">Find people</button>`),'My Batch':empty('Quiet in your batch','Be the first to post something.'),'My State':empty('Nothing in '+esc(me.state)+' yet','Check Explore to see what’s happening nationwide.')}[S.homeFilter]||empty('No posts yet','');
   return `<div class="scroll">
-  <header style="display:flex;align-items:center;gap:8px;padding:18px 16px 8px">
-    <div style="flex:1;min-width:0"><div class="eyebrow">${esc(label)}</div><div class="hd" style="font-weight:700;font-size:28px;margin-top:2px">Oya, what’s up?</div></div>
+  <header class="hhead">
     <button class="ib" data-a="go" data-s="guides" aria-label="Guides">${I('book')}</button>
+    <button class="hmark" data-a="homeRefresh" aria-label="Refresh Home">${brandMark('hm-rest')}<span class="hm-draw" aria-hidden="true">${brandDraw()}</span></button>
     <button class="ib" data-a="go" data-s="notifications" aria-label="Notifications${unread?', '+unreadNotifs()+' unread':''}">${I('bell')}${badge(unreadNotifs())}</button>
   </header>
   ${verifBanner()}${installCard()}
@@ -1177,7 +1177,7 @@ SC.communityDetail=t=>{const c=COMM[t.id];const tab=S.commTab[c.id]||'Feed';
   let body='';
   if(tab==='Feed'||tab==='Discussions'){
     const list=tab==='Feed'?posts:posts.filter(p=>p.type==='discussion'||p.type==='question');
-    body=`${c.joined?`<button class="card row" data-a="create" data-comm="${c.id}" style="align-self:stretch;text-align:left;padding:10px 12px;color:var(--muted);font-size:14px">${av(S.me,36)}<span style="flex:1">Share something with ${esc(c.name)}…</span>${I('image',20)}</button>`:''}
+    body=`${c.joined?`<button class="card cbox" data-a="create" data-comm="${c.id}">${av(S.me,40)}<span><b>${esc(S.me.name)}</b><span class="cph">${tab==='Discussions'?'Start a discussion in':'Share something with'} ${esc(c.name)}…</span><span class="cic" aria-hidden="true">${I('image',19)}${I('poll',19)}${I('help',19)}</span></span></button>`:''}
       ${list.length?list.map(p=>postCard(p)).join(''):empty(tab==='Feed'?'No posts yet':'No discussions yet',c.joined?'Start one from the box above.':'Join to start posting.')}`;
   } else if(tab==='Members'){
     const mods=[...(c.admin==='me'?['me']:[]),...c.mods];
@@ -1234,20 +1234,17 @@ function photoPicker(label,req,single){const d=S.draft;
   <div class="chips" style="padding:0">${d.photos.map((u,i)=>`<span style="position:relative;flex:none"><span class="ph" style="width:${single?150:96}px;height:96px">${isVid(u)?`<video src="${u}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></video>`:`<img src="${u}" alt="Selected photo ${i+1}">`}</span><button class="ib" style="position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:10px;background:rgba(15,18,17,.85)" data-a="rmPhoto" data-i="${i}" aria-label="Remove photo ${i+1}">${I('x',14)}</button></span>`).join('')}
   ${single&&d.photos.length?'':`<label for="cphotos" class="ph" style="width:96px;height:96px;border:1.5px dashed ${S.errors.photos?'#FF8A3D':'var(--line3)'};background:transparent;color:var(--muted);flex-direction:column;gap:4px;font-size:12px;font-weight:600;cursor:pointer">${I('camera',22)}Add</label>`}</div>
   <input id="cphotos" type="file" accept="${topScreen().t==='photo'?'image/*,video/*':'image/*'}" ${single?'':'multiple'} class="vh" data-file="composePhotos">${S.errors.photos?`<span class="err">${S.errors.photos}</span>`:''}</div>`;}
-function destFields(){const d=S.draft;const joined=Object.values(COMM).filter(c=>c.joined);
-  const inComm=d.dest!=='feed';const commOnly=inComm&&!d.alsoFeed;
-  const vis=commOnly?'Community':(d.vis==='Community'?'Public':d.vis);
-  return `${fld('dest','Post to',{opts:[['feed','My Home feed'],...joined.map(c=>[c.id,c.name])],rerender:true})}
-  ${inComm?`<div class="list">${swRow('alsoFeed','Also share to my Home feed','Followers and Explore can see it too',d.alsoFeed)}</div>`:''}
-  <div class="field"><span class="flabel">Who can see this</span>${commOnly?`<div class="card row" style="padding:12px 14px;font-size:14px">${I('users',18,'style="color:var(--accent-text)"')}Members of ${esc(COMM[d.dest].name)} only</div>`:seg(['Public','Followers'],vis,'setDraft','data-k="vis"')}
-  <span class="hint">${commOnly?'It won’t appear in public search.':vis==='Public'?'Anyone can discover it in Explore across Nigeria.':'Only people who follow you.'}</span></div>`;}
+function destFields(){const d=S.draft,comm=d.dest!=='feed'?COMM[d.dest]:null;
+  if(comm)return `<div class="card row" style="padding:12px 14px;font-size:14px">${I('users',18,'style="color:var(--accent-text)"')}<span>Posting in <b>${esc(comm.name)}</b><span class="hint" style="display:block">Members see it there.</span></span></div>`;
+  const vis=d.vis==='Community'?'Public':d.vis;
+  return `<div class="field"><span class="flabel">Who can see this</span>${seg(['Public','Followers'],vis,'setDraft','data-k="vis"')}<span class="hint">${vis==='Public'?'Anyone can discover it in Explore across Nigeria.':'Only people who follow you.'}</span></div>`;}
 function contactFields(){const d=S.draft;
   return `<div class="field"><span class="flabel">How people can reach you</span><div class="list">${swRow('wa','WhatsApp','Opens a chat with a pre-filled message',d.wa)}${swRow('call','Phone call','Shows your number when someone taps Call',d.call)}</div>${S.errors.contact?`<span class="err">${S.errors.contact}</span>`:''}<span class="hint">There’s no in-app chat. Your number is never shown on your profile.</span></div>
   ${fld('phone','Phone number for this listing',{type:'tel',prefix:'+234',prefixW:62,ph:'803 000 0000',attrs:'inputmode="tel"'})}`;}
 SC.compose=t=>{const ty=t.t,d=S.draft;let f='';
-  if(ty==='photo') f=photoPicker('Photos or video',true)+fld('text','Caption',{area:true,ph:'What’s happening?'})+fld('loc','Location',{opt:true,ph:'e.g. Parade ground',hint:'Shown as a general place, never your exact location.'})+tagField()+destFields();
-  if(ty==='discussion') f=fld('title','Title',{ph:'What do you want to talk about?',attrs:'maxlength="100"'})+fld('text','Details',{area:true,ph:'Share your thoughts, context or a story.'})+photoPicker('Photos',false)+fld('loc','Location',{opt:true,ph:'e.g. Kano camp or Yaba, Lagos',hint:'A general place, never your exact location.'})+tagField()+destFields();
-  if(ty==='question') f=fld('text','Your question',{area:true,ph:'e.g. Can we still change platoons after Wednesday?',hint:'Clear questions get better answers. Add your state or camp if it matters.'})+photoPicker('Supporting photo',false)+fld('loc','Location',{opt:true,ph:'e.g. Kano camp or Yaba, Lagos',hint:'A general place, never your exact location.'})+tagField()+destFields();
+  if(ty==='photo') f=photoPicker('Photos or video',true)+fld('text','Caption',{area:true,ph:'What’s happening?'})+fld('loc','Place',{opt:true,ph:'e.g. Parade ground'})+tagField()+destFields();
+  if(ty==='discussion') f=fld('title','Title',{ph:'What do you want to talk about?',attrs:'maxlength="100"'})+fld('text','Details',{area:true,ph:'Share your thoughts, context or a story.'})+photoPicker('Photos',false)+fld('loc','Place',{opt:true,ph:'e.g. Kano camp or Yaba, Lagos'})+tagField()+destFields();
+  if(ty==='question') f=fld('text','Your question',{area:true,ph:'e.g. Can we still change platoons after Wednesday?',hint:'Clear questions get better answers. Add your state or camp if it matters.'})+photoPicker('Supporting photo',false)+fld('loc','Place',{opt:true,ph:'e.g. Kano camp or Yaba, Lagos'})+tagField()+destFields();
   if(ty==='poll'){f=fld('text','Question',{ph:'e.g. Best spot at Mammy Market?',attrs:'maxlength="120"'})+`<div class="field"><span class="flabel">Options</span><div class="stack" style="gap:8px">${Array.from({length:d.optCount},(_,i)=>`<div class="row" style="gap:8px"><label for="f-opt${i}" class="vh">Option ${i+1}</label><input class="inp ${S.errors['opt'+i]?'bad':''}" id="f-opt${i}" data-k="opt${i}" value="${esc(d['opt'+i]||'')}" placeholder="Option ${i+1}" maxlength="40">${i>=2?`<button class="ib" data-a="rmOpt" data-i="${i}" aria-label="Remove option ${i+1}">${I('x',18)}</button>`:''}</div>`).join('')}</div>${S.errors.opts?`<span class="err">${S.errors.opts}</span>`:''}${d.optCount<5?`<button class="btn sm dark" style="align-self:flex-start;margin-top:4px" data-a="addOpt">${I('plus',16)}Add option</button>`:''}</div>`+fld('duration','Poll length',{opts:['1 day','3 days','1 week']})+`<div class="hint">One vote per member. Moderator elections use a separate, controlled process.</div>`+destFields();}
   if(ty==='sell') f=photoPicker('Photos',true)+fld('title','What are you selling?',{ph:'e.g. Rechargeable fan',attrs:'maxlength="60"'})+`<div class="grid2">${fld('price','Price',{type:'number',prefix:'₦',prefixW:30,ph:'0',attrs:'inputmode="numeric" min="0"'})}${fld('condition','Condition',{opts:['New','Like new','Fairly used','Used']})}</div>`+fld('text','Description',{area:true,ph:'Size, age, any faults, pick-up details…'})+`<div class="grid2">${fld('state','State',{opts:STATES})}${fld('area','Area',{ph:'e.g. Kano Municipal'})}</div>`+contactFields();
   if(ty==='job') f=fld('title','Job title',{ph:'e.g. Junior frontend developer',attrs:'maxlength="60"'})+fld('company','Employer or company',{ph:'e.g. Kano Digital Hub',attrs:'maxlength="60"'})+fld('jobType','Type',{opts:['Full-time','Part-time','Contract','Internship','Gig']})+`<div class="grid2">${fld('price','Pay',{type:'number',prefix:'₦',prefixW:30,ph:'0',attrs:'inputmode="numeric" min="0"'})}${fld('jobUnit','Paid',{opts:[['/ month','Per month'],['/ week','Per week'],['/ event','Per task or event']]})}</div>`+fld('text','Description',{area:true,ph:'What the role involves, who it suits, whether it fits around CDS and PPA hours…'})+`<div class="grid2">${fld('state','State',{opts:STATES})}${fld('area','Area or LGA',{ph:'e.g. Ikeja'})}</div>`+photoPicker('Logo or photo',false)+contactFields()
@@ -1258,7 +1255,7 @@ SC.compose=t=>{const ty=t.t,d=S.draft;let f='';
     <button class="btn sm dark" style="margin-top:8px" data-a="addFee">${I('plus',16)}Add a fee</button><div class="hint" style="margin-top:8px">Rent is paid every period. Fees are one-off: agency, caution, legal and so on. Keeping them separate helps people avoid surprises.</div></div>`
     +fld('avail','Available from',{ph:'e.g. 15 December or Now'})+fld('text','Description',{area:true,ph:'Water, light, distance to landmarks, what stays behind…'})+`<div class="grid2">${fld('state','State',{opts:STATES})}${fld('area','Area or LGA',{ph:'e.g. Ikeja'})}</div>`+contactFields()
     +`<div class="card row" style="background:transparent;border:1px solid #FF8A3D;font-size:13px;align-items:flex-start">${I('shield',18,'style="color:var(--orange-text);margin-top:1px"')}<span>Only list places you’re allowed to rent or hand over. Listings reported as scams are reviewed first.</span></div>`;}
-  if(ty==='event'){const comms=S.myComms.map(id=>COMM[id]);f=photoPicker('Cover image',false,true)+fld('title','Event name',{ph:'e.g. Batch B Kano meetup',attrs:'maxlength="70"'})+fld('text','What’s happening?',{area:true,ph:'Who it’s for, what to bring, what to expect.'})+`<div class="grid2">${fld('date','Date',{type:'date'})}${fld('time','Time',{type:'time'})}</div>`+fld('loc','Location',{ph:'Venue or landmark'})+fld('state','State',{opts:STATES})+fld('organiser','Organised by',{opts:[['me','Me ('+S.me.name+')'],...comms.map(c=>[c.id,c.name])]})+fld('link','Registration link',{type:'url',opt:true,ph:'https://',hint:'No tickets or payments in the app. Add an external link if you need sign-ups.'});}
+  if(ty==='event'){const comms=S.myComms.map(id=>COMM[id]);f=photoPicker('Cover image',false,true)+fld('title','Event name',{ph:'e.g. Batch B Kano meetup',attrs:'maxlength="70"'})+fld('text','What’s happening?',{area:true,ph:'Who it’s for, what to bring, what to expect.'})+`<div class="grid2">${fld('date','Date',{type:'date'})}${fld('time','Time',{type:'time'})}</div>`+fld('loc','Place',{ph:'Venue or landmark'})+fld('state','State',{opts:STATES})+fld('organiser','Organised by',{opts:[['me','Me ('+S.me.name+')'],...comms.map(c=>[c.id,c.name])]})+fld('link','Registration link',{type:'url',opt:true,ph:'https://',hint:'No tickets or payments in the app. Add an external link if you need sign-ups.'});}
   return `${tb(CT[ty],{close:true})}<div class="scroll" style="padding-bottom:100px"><div class="pad stack" style="gap:16px">
   <div class="row" style="gap:10px">${av(S.me,40)}<span><b style="display:flex;gap:4px;align-items:center">${esc(S.me.name)}${vb(S.me,14)}</b><span class="hint">${shortBatch(S.me.batch)} · ${esc(S.me.state)}</span></span></div>
   ${f}</div></div><div class="bottombar"><button class="btn lime block" data-a="publish" data-t="${ty}">${ty==='sell'||ty==='accommodation'?'Publish listing':ty==='job'?'Publish job':ty==='event'?'Publish event':'Post'}</button></div>`;};
@@ -1335,7 +1332,7 @@ SC.listing=t=>{const l=LISTINGS[t.id];if(!l||l.deleted)return unavailable('listi
     <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between">
       <button class="ib" style="background:rgba(15,18,17,.75);color:var(--on-dark)" data-a="back" aria-label="Back">${I('back')}</button>
       <div class="row" style="gap:8px"><button class="ib" style="background:rgba(15,18,17,.75);color:var(--on-dark)" data-a="share" data-kind="listing" data-id="${l.id}" aria-label="Share">${I('share')}</button>
-      <button class="ib" style="${l.saved?'background:#C8F169;color:var(--ink)':'background:rgba(15,18,17,.75);color:var(--on-dark)'}" data-a="saveListing" data-id="${l.id}" aria-pressed="${l.saved}" aria-label="Save listing">${I('bookmark',20,l.saved?'style="fill:currentColor"':'')}</button></div></div>
+      <button class="ib" style="${l.saved?'background:#07B158;color:var(--ink)':'background:rgba(15,18,17,.75);color:var(--on-dark)'}" data-a="saveListing" data-id="${l.id}" aria-pressed="${l.saved}" aria-label="Save listing">${I('bookmark',20,l.saved?'style="fill:currentColor"':'')}</button></div></div>
     <div style="position:absolute;left:12px;bottom:12px;display:flex;gap:6px">${statusPill(l.status,l.kind).replace('padding:2px 7px','padding:5px 10px')}<span class="tag" style="background:rgba(15,18,17,.75);color:var(--on-dark);padding:5px 10px">${idx+1} / ${n}</span></div>
     ${n>1?`<button class="ib" style="position:absolute;right:12px;bottom:10px;background:rgba(15,18,17,.75);color:var(--on-dark);width:40px;height:40px" data-a="nextPhoto" data-id="${l.id}" data-n="${n}" aria-label="Next photo">${I('chevR',18)}</button>`:''}
   </div>
@@ -1370,7 +1367,7 @@ SC.event=t=>{const e=EVENTS[t.id];if(!e||e.deleted)return unavailable('event');
   return `<div class="scroll" style="padding-bottom:40px">
   <div class="ph" style="margin:12px;height:220px;border-radius:28px;background:${e.color};color:rgba(242,244,239,.3)">${e.photo?`<img src="${e.photo}" alt="Event cover">`:I('cal',56)}
     <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between"><button class="ib" style="background:rgba(15,18,17,.75);color:var(--on-dark)" data-a="back" aria-label="Back">${I('back')}</button><button class="ib" style="background:rgba(15,18,17,.75);color:var(--on-dark)" data-a="share" data-kind="event" data-id="${e.id}" aria-label="Share">${I('share')}</button></div>
-    <div style="position:absolute;left:12px;bottom:12px;width:62px;height:70px;border-radius:18px;background:${off?'var(--line)':'#C8F169'};color:${off?'var(--muted)':'var(--ink)'};display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="hd" style="font-size:26px;font-weight:700;line-height:1">${e.day}</span><span style="font-size:11px;font-weight:800;letter-spacing:1px">${e.mon}</span></div></div>
+    <div style="position:absolute;left:12px;bottom:12px;width:62px;height:70px;border-radius:18px;background:${off?'var(--line)':'#07B158'};color:${off?'var(--muted)':'var(--ink)'};display:flex;flex-direction:column;align-items:center;justify-content:center"><span class="hd" style="font-size:26px;font-weight:700;line-height:1">${e.day}</span><span style="font-size:11px;font-weight:800;letter-spacing:1px">${e.mon}</span></div></div>
   <div class="pad stack" style="padding:0 18px">
     <div class="row" style="gap:6px">${off?`<span class="tag ${e.status==='Cancelled'?'oranges':'blue'}">${e.status}</span>`:'<span class="tag lime">Upcoming</span>'}<span class="tag line">${esc(e.state)}</span></div>
     <h1 class="hd" style="margin:0;font-weight:700;font-size:28px;letter-spacing:-.8px;line-height:1.05">${esc(e.title)}</h1>
@@ -1441,7 +1438,7 @@ SC.profile=()=>{
     body=ml.length||me.length?`${ml.length?'<div class="sec">Your listings</div>'+ml.map(listingCard).join(''):''}${me.length?'<div class="sec">Your events</div>'+me.map(eventCard).join(''):''}`:empty('No listings or events','Sell an item, hand over your apartment or organise a meetup.',`<button class="btn sm lime" data-a="create">Create</button>`);}
   return `<div class="scroll"><div class="topbar"><h1>Profile</h1><button class="ib" data-a="share" data-kind="profile" data-id="me" aria-label="Share profile">${I('share')}</button><button class="ib" data-a="go" data-s="settings" aria-label="Settings">${I('gear')}</button></div>
   ${profileHeader(u,true)}
-  <div class="pad" style="padding-top:12px"><div class="list">${li({icon:'briefcase',title:'Hiring profile',sub:hasHiring()?esc(S.me.degree)+' · '+esc(S.me.school):'Degree, school and skills. Needed to apply for jobs.',a:'go',data:'data-s="hiringProfile"',right:chev})}${li({icon:'file',title:'My applications',sub:'See where each one stands',a:'go',data:'data-s="myApps"',right:chev})}</div></div>
+  <div class="pad" style="padding-top:12px"><div class="list">${li({icon:'briefcase',title:'Hiring profile',sub:hasHiring()?esc(S.me.degree)+' · '+esc(S.me.school):'Degree, school and skills. Needed to apply for jobs.',a:'go',data:'data-s="hiringProfile"',right:chev})}${workRow()}${li({icon:'file',title:'My applications',sub:'See where each one stands',a:'go',data:'data-s="myApps"',right:chev})}</div></div>
   <div style="height:12px"></div>${tabsBar(['Posts','Reposts','Journey','Saved','Listings'],tab,'profileTab')}
   <div class="pad stack">${body}</div></div>${nav('profile')}`;
 };
@@ -1503,7 +1500,7 @@ SC.notifications=()=>{const tab=S.notifTab;
   <div class="pad stack">${list.length?`<div class="list">${list.map(n=>`<button class="li" data-a="openNotif" data-id="${n.id}" style="${n.read?'':'background:var(--unread)'}">
     ${n.kind?nstack(n):n.u?av(user(n.u),42):`<span class="ico" style="width:42px;height:42px;border-radius:14px;background:${n.cat==='service'?'#FF8A3D':'var(--line)'};color:${n.cat==='service'?'var(--ink)':'var(--text)'}">${I(n.cat==='service'?'megaphone':n.cat==='jobs'?'briefcase':'users',18)}</span>`}
     <span class="t"><span class="nt" style="color:var(--text);font-size:14px;line-height:1.4;margin:0">${n.cat==='service'?'<span class="tag oranges" style="padding:1px 6px;font-size:10px;margin-right:4px">Service</span>':''}${ntext(n)}</span><span>${n.time}</span></span>
-    ${n.read?'':'<span style="width:10px;height:10px;border-radius:5px;background:#C8F169;flex:none"><span class="vh">Unread</span></span>'}</button>`).join('')}</div>`:empty('You’re all caught up','')}
+    ${n.read?'':'<span style="width:10px;height:10px;border-radius:5px;background:#07B158;flex:none"><span class="vh">Unread</span></span>'}</button>`).join('')}</div>`:empty('You’re all caught up','')}
   <button class="btn dark block" data-a="go" data-s="notifSettings">${I('gear',18)}Notification settings</button></div></div>`;};
 
 // ===== Settings =====
@@ -1562,15 +1559,15 @@ SC.account=()=>`${tb('Account & security')}<div class="scroll nonav"><div class=
   <div class="hint">Security emails (new sign-ins, password changes) are always sent.</div></div></div>`;
 
 SC.verification=()=>{const v=S.verif;
-  const m={unverified:['shield','var(--line)','var(--text)','Not verified yet','Submit your call-up number and a document to unlock official communities, listings and events.'],pending:['clock','#FF8A3D','var(--ink)','In review','We received your details. Reviews usually take up to 48 hours. We’ll email you and send a notification.'],verified:['shieldCheck','#C8F169','var(--ink)','You’re verified','Your NYSC membership is confirmed. You have full corps-member access.'],rejected:['info','#FF8A3D','var(--ink)','We couldn’t verify you','Reason: the call-up letter photo was too blurry to read. Upload a clearer copy and resubmit, or appeal if you think this is wrong.']}[v];
+  const m={unverified:['shield','var(--line)','var(--text)','Not verified yet','Submit your call-up number and a document to unlock official communities, listings and events.'],pending:['clock','#FF8A3D','var(--ink)','In review','We received your details. Reviews usually take up to 48 hours. We’ll email you and send a notification.'],verified:['shieldCheck','#07B158','var(--ink)','You’re verified','Your NYSC membership is confirmed. You have full corps-member access.'],rejected:['info','#FF8A3D','var(--ink)','We couldn’t verify you','Reason: the call-up letter photo was too blurry to read. Upload a clearer copy and resubmit, or appeal if you think this is wrong.']}[v];
   const stp=[['Submitted',v!=='unverified'],['Under review',v==='pending'||v==='verified'||v==='rejected'],['Decision',v==='verified'||v==='rejected']];
   const access=[['Browse and follow',true],['Post in public feeds',true],['Join official communities',v==='verified'],['Create communities',v==='verified'],['Jobs, marketplace and accommodation listings',v==='verified'],['Create events',v==='verified']];
   return `${tb('Verification')}<div class="scroll nonav"><div class="pad stack">
   <div class="card" style="padding:20px"><span class="av" style="width:60px;height:60px;border-radius:20px;background:${m[1]};color:${m[2]}">${I(m[0],28)}</span><h2 class="hd" style="font-size:26px;margin:14px 0 6px">${m[3]}</h2><p style="margin:0;color:var(--soft);line-height:1.5;font-size:14px">${m[4]}</p>
     ${v==='unverified'?`<button class="btn lime block" style="margin-top:16px" data-a="go" data-s="verify" data-t="settings">Start verification</button>`:''}
     ${v==='rejected'?`<div class="row" style="gap:8px;margin-top:16px"><button class="btn lime" style="flex:1" data-a="go" data-s="verify" data-t="settings">Resubmit</button><button class="btn dark" style="flex:1" data-a="appeal">Appeal</button></div>`:''}</div>
-  ${v!=='unverified'?`<div class="card"><div class="row" style="gap:0">${stp.map(([t,on],i)=>`<div style="flex:1;text-align:center"><div style="height:4px;border-radius:2px;background:${on?(v==='rejected'&&i===2?'#FF8A3D':'#C8F169'):'var(--line)'};margin-bottom:8px"></div><span style="font-size:12px;font-weight:600;color:${on?'var(--text)':'var(--ph)'}">${t}</span></div>`).join('<span style="width:6px"></span>')}</div></div>`:''}
-  <div class="sec">What verification unlocks</div><div class="list">${access.map(([t,on])=>`<div class="li"><span class="ico" style="${on?'background:#C8F169;color:var(--ink)':''}">${I(on?'check':'lock',16)}</span><span class="t"><b style="font-weight:500">${t}</b></span></div>`).join('')}</div>
+  ${v!=='unverified'?`<div class="card"><div class="row" style="gap:0">${stp.map(([t,on],i)=>`<div style="flex:1;text-align:center"><div style="height:4px;border-radius:2px;background:${on?(v==='rejected'&&i===2?'#FF8A3D':'#07B158'):'var(--line)'};margin-bottom:8px"></div><span style="font-size:12px;font-weight:600;color:${on?'var(--text)':'var(--ph)'}">${t}</span></div>`).join('<span style="width:6px"></span>')}</div></div>`:''}
+  <div class="sec">What verification unlocks</div><div class="list">${access.map(([t,on])=>`<div class="li"><span class="ico" style="${on?'background:#07B158;color:var(--ink)':''}">${I(on?'check':'lock',16)}</span><span class="t"><b style="font-weight:500">${t}</b></span></div>`).join('')}</div>
   <div class="hint" style="padding:0 4px">Verification confirms membership, not the truth of every post or the legitimacy of every listing.</div>
   <div class="card" style="border:1px dashed var(--line3);background:transparent"><div class="row" style="gap:8px;font-weight:700;font-size:14px">${I('info',16,'style="color:var(--accent-text)"')}Prototype controls</div><div class="hint" style="margin:4px 0 10px">Simulate the review team’s decision to see each state.</div>
   <div class="grid2"><button class="btn sm lime" data-a="verifDemo" data-v="verified">Approve</button><button class="btn sm dark" data-a="verifDemo" data-v="rejected">Reject</button><button class="btn sm dark" data-a="verifDemo" data-v="pending">Set pending</button><button class="btn sm dark" data-a="verifDemo" data-v="unverified">Reset</button></div></div>
@@ -1633,7 +1630,7 @@ SC.safety=t=>{const g=t.t==='guidelines';
   const rules=['Treat every corps member with respect. No harassment or bullying.','Don’t pretend to be NYSC, the platform or another person.','Only authorised accounts post official announcements. Label rumours as rumours.','No scams, fake listings or misleading prices.','No hate speech, threats or sexual content.','Report problems instead of escalating them.'];
   return `${tb(g?'Community guidelines':'Safety tips')}<div class="scroll nonav"><div class="pad stack">
   ${g?`<div class="card"><ol style="margin:0;padding-left:20px;line-height:1.65;color:var(--soft)">${rules.map(r=>`<li style="margin-bottom:6px">${r}</li>`).join('')}</ol></div><div class="hint" style="padding:0 4px">Moderators are corps members who run communities. Serious issues go to the platform team. Significant decisions can be appealed.</div>`
-  :tips.map(([i,t,l])=>`<div class="card"><div class="row" style="gap:10px"><span class="ico" style="width:40px;height:40px;border-radius:14px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center">${I(i,20)}</span><b class="hd" style="font-size:18px">${t}</b></div><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6;color:var(--soft);font-size:14px">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+  :tips.map(([i,t,l])=>`<div class="card"><div class="row" style="gap:10px"><span class="ico" style="width:40px;height:40px;border-radius:14px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center">${I(i,20)}</span><b class="hd" style="font-size:18px">${t}</b></div><ul style="margin:10px 0 0;padding-left:18px;line-height:1.6;color:var(--soft);font-size:14px">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
   </div></div>`;};
 // ===== Guides: admin-curated reference content (sample text for the prototype) =====
 S.guideQ='';S.guideStage='All';
@@ -1742,7 +1739,7 @@ function guideFeature(){
   const sg=gStage(S.me.status),inCamp=S.me.status==='In camp';
   const first=Object.values(GUIDES).find(g=>g.stage===sg.id);
   const [ttl,sub,s,id]=inCamp?['Your camp guide',(CAMPGUIDE[S.me.state]||{}).name||S.me.state+' Orientation Camp','campGuide',S.me.state]:[sg.t,first?first.t:sg.sub,'guide',first?first.id:''];
-  return `<button class="card" data-a="go" data-s="${s}" data-id="${esc(id)}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center"><span class="ico" style="width:44px;height:44px;border-radius:16px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${I(inCamp?'mappin':sg.icon,22)}</span><span style="flex:1;min-width:0"><span class="eyebrow">Guide for you</span><b class="hd" style="display:block;font-size:17px">${esc(ttl)}</b><span class="hint">${esc(sub)}</span></span>${I('chevR',18)}</button>`;
+  return `<button class="card" data-a="go" data-s="${s}" data-id="${esc(id)}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center"><span class="ico" style="width:44px;height:44px;border-radius:16px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${I(inCamp?'mappin':sg.icon,22)}</span><span style="flex:1;min-width:0"><span class="eyebrow">Guide for you</span><b class="hd" style="display:block;font-size:17px">${esc(ttl)}</b><span class="hint">${esc(sub)}</span></span>${I('chevR',18)}</button>`;
 }
 function guideMatch(g,q){const m=x=>String(x||'').toLowerCase().includes(q);return m(g.t)||m(g.intro)||g.secs.some(([h,l])=>m(h)||l.some(m));}
 function guidesBody(){
@@ -1791,7 +1788,7 @@ const SH={};
 SH.appearance=()=>{const cur=CCTheme.get();const o=(v,t,sub)=>`<button class="opt ${cur===v?'on':''}" style="background:var(--raised);border-color:${cur===v?'var(--accent-border)':'var(--raised)'};padding:12px 14px" data-a="setTheme" data-v="${v}" data-close="1" role="radio" aria-checked="${cur===v}"><span class="radio"></span><span style="font-size:15px"><b style="display:block">${t}</b><span class="hint">${sub}</span></span></button>`;
   return `<h2>Appearance</h2><p class="hint" style="margin:0 0 12px">Choose how Corpers Connect looks on this device.</p><div class="stack" style="gap:8px" role="radiogroup" aria-label="Theme">${o('system','System (default)','Matches your phone or computer, light by day and dark by night if it does')}${o('light','Light','Bright background for daytime')}${o('dark','Dark','Dark background, easier on the eyes at night')}</div>`;};
 SH.create=s=>{const lock=!verified();
-  const tile=(t,ic,l,sub)=>`<button class="card" data-a="compose" data-t="${t}" style="background:var(--raised);text-align:left;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:104px"><span class="av" style="width:40px;height:40px;border-radius:14px;background:#C8F169">${I(ic,20)}</span><span><b style="display:block;font-size:15px">${l}</b><span class="hint">${sub}</span></span></button>`;
+  const tile=(t,ic,l,sub)=>`<button class="card" data-a="compose" data-t="${t}" style="background:var(--raised);text-align:left;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:104px"><span class="av" style="width:40px;height:40px;border-radius:14px;background:#07B158">${I(ic,20)}</span><span><b style="display:block;font-size:15px">${l}</b><span class="hint">${sub}</span></span></button>`;
   const row=(t,ic,l,sub)=>`<button class="li" data-a="compose" data-t="${t}"><span class="ico" style="background:#FF8A3D;color:var(--ink)">${I(ic,18)}</span><span class="t"><b>${l}</b><span>${sub}</span></span>${lock?`<span class="tag grey">${I('lock',11)}Verified</span>`:chev}</button>`;
   return `<h2>What would you like to share?</h2>${s.comm?`<div class="hint" style="margin-bottom:6px">Posting in ${esc(COMM[s.comm].name)}</div>`:''}
   <div class="sec" style="padding:10px 2px 8px">Share something</div><div class="grid2">${tile('photo','camera','Photo / video','Camp moments')}${tile('discussion','disc','Discussion','Start a conversation')}${tile('question','help','Question','Ask corpers')}${tile('poll','poll','Poll','Get a quick vote')}</div>
@@ -1857,6 +1854,12 @@ function setOfficial(on){Object.values(COMM).forEach(c=>{if(c.official)c.joined=
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied');}catch(_){toast('Couldn’t copy on this device');}}
 function confirmSheet(o){sheet({type:'confirm',...o});}
 function scrollBottom(){const sc=document.querySelector('#view .scroll');if(sc)sc.scrollTop=sc.scrollHeight;}
+function backToSource(comm){
+  S.sheet=null;S.errors={};S.scrollMem={};
+  if(comm){const i=S.stack.findIndex(x=>x.s==='communityDetail'&&x.id===comm);S.stack=i>=0?S.stack.slice(0,i+1):[{s:'community'},{s:'communityDetail',id:comm}];if(!['Feed','Discussions'].includes(S.commTab[comm]||'Feed'))S.commTab[comm]='Feed';}
+  else{S.stack=[{s:'home'}];S.homeFilter='For You';}
+  S.curKey=null;render();
+}
 function backToTop(){S.stack.pop();S.scrollMem[keyOf(topScreen())]=0;S.sheet=null;S.errors={};render();}
 
 const A={
@@ -1976,7 +1979,7 @@ const A={
       const id=uid('p'),comm=x.dest!=='feed'?x.dest:null,commOnly=comm&&!x.alsoFeed;
       POSTS[id]={id,type:ty,author:'me',loc:v('loc')||'',replyWho:S.draft.replyWho||'Everyone',tags:[...(S.draft.tags||[])],community:comm,title:ty==='discussion'?v('title'):'',text:v('text'),media:[...x.photos],time:'Just now',likes:0,cc:0,reposts:0,batch:true,state:S.me.state,vis:commOnly?'Community':(x.vis==='Community'?'Public':x.vis),comments:[],
         poll:ty==='poll'?{options:opts.map(o=>[o,0]),voted:null,ends:'Ends in '+x.duration}:undefined};
-      FEED.unshift({k:'post',id});S.myPosts.unshift(id);S.homeFilter='For You';backToTop();toast(comm?'Posted to '+COMM[comm].name:'Posted');return;}
+      FEED.unshift({k:'post',id});S.myPosts.unshift(id);backToSource(comm);toast(comm?'Posted to '+COMM[comm].name:'Posted');return;}
     if(ty==='sell'||ty==='accommodation'||ty==='job'){
       const id=uid('l');const fees=[];for(let i=0;i<x.fees;i++){const l=v('fee'+i+'l'),a=Number(x['fee'+i+'a']);if(l&&a>0)fees.push([l,a]);}
       LISTINGS[id]={id,kind:ty==='sell'?'item':ty==='job'?'job':'accommodation',title:v('title'),company:v('company'),jobType:x.jobType,type:x.type,condition:x.condition,price:Number(x.price),unit:ty==='sell'?'':ty==='job'?x.jobUnit:x.period,fees:ty==='accommodation'?fees:[],area:v('area'),state:x.state,owner:'me',status:'Available',date:'just now',avail:v('avail'),likes:0,saved:false,liked:false,color:'#2B3B32',photos:[...x.photos],desc:v('text'),contact:{wa:x.wa,call:x.call}};
@@ -2148,7 +2151,7 @@ INIT.contact=()=>{S.draft={topic:'Verification',msg:''};};
 SC.contact=()=>`${tb('Contact support')}<div class="scroll nonav"><div class="pad stack">${fld('topic','Topic',{opts:['Verification','Moderator application','Report a scam','Account','Something else']})}${fld('msg','Message',{area:true,ph:'Tell us what happened. Never include your password.'})}<button class="btn lime block" data-a="sendContact">Send message</button><div class="hint">We reply by email within 2 working days.</div></div></div>`;
 A.sendContact=()=>{S.errors={};if(!need('msg','Add a few more details (10 characters or more).',x=>x.length>=10))return render();back();toast('Message sent. We’ll reply by email.');};
 INIT.forgot=()=>{S.draft={email:'',sent:false};};
-SC.forgot=()=>{const d=S.draft;return `${tb('Reset password')}<div class="scroll nonav" style="padding:0 20px"><div class="stack" style="gap:16px">${d.sent?`<span class="av" style="width:64px;height:64px;border-radius:22px;background:#C8F169">${I('check',30)}</span><h1 class="hd" style="font-size:28px;margin:0">Check your email</h1><p class="muted" style="margin:0;line-height:1.5">If an account exists for ${esc(d.email)}, we’ve sent a reset link. It expires in 30 minutes.</p><button class="btn lime block" data-a="back">Back to sign in</button>`:`<h1 class="hd" style="font-size:28px;margin:0">Forgot your password?</h1><p class="muted" style="margin:0;line-height:1.5">Enter your email and we’ll send a reset link.</p>${fld('email','Email address',{type:'email',attrs:'inputmode="email" autocomplete="email"'})}<button class="btn lime block" data-a="sendReset">Send reset link</button>`}</div></div>`;};
+SC.forgot=()=>{const d=S.draft;return `${tb('Reset password')}<div class="scroll nonav" style="padding:0 20px"><div class="stack" style="gap:16px">${d.sent?`<span class="av" style="width:64px;height:64px;border-radius:22px;background:#07B158">${I('check',30)}</span><h1 class="hd" style="font-size:28px;margin:0">Check your email</h1><p class="muted" style="margin:0;line-height:1.5">If an account exists for ${esc(d.email)}, we’ve sent a reset link. It expires in 30 minutes.</p><button class="btn lime block" data-a="back">Back to sign in</button>`:`<h1 class="hd" style="font-size:28px;margin:0">Forgot your password?</h1><p class="muted" style="margin:0;line-height:1.5">Enter your email and we’ll send a reset link.</p>${fld('email','Email address',{type:'email',attrs:'inputmode="email" autocomplete="email"'})}<button class="btn lime block" data-a="sendReset">Send reset link</button>`}</div></div>`;};
 A.forgot=()=>go('forgot');
 A.sendReset=()=>{S.errors={};if(!need('email','Enter a valid email address.',x=>EMAIL.test(x)))return render();S.draft.sent=true;render();};
 
@@ -2201,7 +2204,7 @@ function searchResults(q){
     on('Posts')?sec('Posts',pos.slice(0,T==='Posts'?20:4).map(p=>postCard(p)).join('')):''
   ];
   const row=chips(['All','People','Posts','Communities','Items','Rentals','Events','Places'],T,'searchType');
-  const head=tag?`<div class="pad" style="padding-bottom:8px"><div class="card row" style="gap:10px"><span class="ico" style="width:40px;height:40px;border-radius:14px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center">${I('trend',20)}</span><span><b class="hd" style="font-size:18px">${esc(tag[0])}</b><span class="hint" style="display:block">${tag[1]} across Nigeria</span></span></div></div>`:'';
+  const head=tag?`<div class="pad" style="padding-bottom:8px"><div class="card row" style="gap:10px"><span class="ico" style="width:40px;height:40px;border-radius:14px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center">${I('trend',20)}</span><span><b class="hd" style="font-size:18px">${esc(tag[0])}</b><span class="hint" style="display:block">${tag[1]} across Nigeria</span></span></div></div>`:'';
   const saved=S.savedSearches.some(x=>x.q===S.q.trim().toLowerCase());
   const saveBar=`<div class="pad" style="padding-bottom:6px"><button class="btn sm ${saved?'lime':'dark'}" data-a="saveSearch">${I('bell',16)}${saved?'Saved. We’ll alert you':'Save this search and get alerts'}</button></div>`;
   return row+saveBar+head+(parts.some(Boolean)?`<div class="pad stack">${parts.join('')}</div>`:`<div class="pad">${empty(`No ${T==='All'?'':T.toLowerCase()+' '}results for “${esc(S.q)}”`,'Check the spelling or try a broader word.')}</div>`);
@@ -2311,7 +2314,7 @@ const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
 const showInstall=()=>!isStandalone()&&!lsGet('cc-install-hide')&&!lsGet('cc-installed');
 function installCard(){if(!showInstall())return '';
-  return `<div style="padding:0 12px 10px"><div class="card row" style="gap:12px;border:1px solid var(--accent-border);background:transparent;padding:12px 14px"><span class="ico" style="width:42px;height:42px;border-radius:14px;background:#C8F169;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${I('download',20)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">Add Corpers Connect to your home screen</b><span class="hint">Opens like an app and uses less data.</span></span><button class="btn sm lime" data-a="installApp">Install</button><button class="ib" style="width:34px;height:34px;background:transparent;flex:none" data-a="hideInstall" aria-label="Dismiss">${I('x',16)}</button></div></div>`;}
+  return `<div style="padding:0 12px 10px"><div class="card row" style="gap:12px;border:1px solid var(--accent-border);background:transparent;padding:12px 14px"><span class="ico" style="width:42px;height:42px;border-radius:14px;background:#07B158;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${I('download',20)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">Add Corpers Connect to your home screen</b><span class="hint">Opens like an app and uses less data.</span></span><button class="btn sm lime" data-a="installApp">Install</button><button class="ib" style="width:34px;height:34px;background:transparent;flex:none" data-a="hideInstall" aria-label="Dismiss">${I('x',16)}</button></div></div>`;}
 A.installApp=async()=>{if(deferredInstall){deferredInstall.prompt();let r;try{r=await deferredInstall.userChoice;}catch(_){}deferredInstall=null;if(r&&r.outcome==='accepted')toast('Installed. Open it from your home screen.');render();}else sheet({type:'install'});};
 A.hideInstall=()=>{try{localStorage.setItem('cc-install-hide','1');}catch(_){}render();};
 SH.install=()=>`<h2>Add to your home screen</h2><p class="hint" style="margin:0 0 12px">Corpers Connect installs like an app. No store needed.</p>
@@ -2407,7 +2410,7 @@ FEED.splice(3,0,{k:'post',id:'pl1'},{k:'post',id:'pl2'});
 // ---- notification and new-posts pill
 NOTIF.unshift({id:'ss1',cat:'social',text:'<b>New match</b> for your saved search “room in yaba”: 2 new rooms',time:'20m',read:false,go:['savedSearches']});
 (function(){function pill(){if(topScreen().s!=='home'||document.getElementById('newpill'))return;const sc=document.querySelector('.scroll');if(!sc||sc.scrollTop<200)return;
-  app().insertAdjacentHTML('beforeend','<button id="newpill" data-a="newPostsGo" style="position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:30;background:#C8F169;color:#0F1211;font-weight:700;font-size:13px;border-radius:20px;padding:9px 16px;box-shadow:0 6px 18px rgba(0,0,0,.35)">↑ 3 new posts</button>');}
+  app().insertAdjacentHTML('beforeend','<button id="newpill" data-a="newPostsGo" style="position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:30;background:#07B158;color:#0F1211;font-weight:700;font-size:13px;border-radius:20px;padding:9px 16px;box-shadow:0 6px 18px rgba(0,0,0,.35)">↑ 3 new posts</button>');}
   /* "3 new posts" pill hidden in the prototype (30 Nov 2026). Re-enable: setInterval(pill,15000); */
   })();
 
@@ -2416,7 +2419,7 @@ function replyField(){return fld('replyWho','Who can reply',{opts:['Everyone','P
 function tagField(){return tagField0()+replyField();}
 function tagField0(){const t=S.draft.tags||[];return `<div class="field"><span class="flabel">Tag people <span class="muted" style="font-weight:500">(optional)</span></span><button class="inp" data-a="tagPeople" style="text-align:left;display:flex;align-items:center;gap:8px;min-height:48px">${I('user',18)}<span style="flex:1;color:${t.length?'var(--text)':'var(--muted)'}">${t.length?t.map(x=>esc(user(x).name.split(' ')[0])).join(', '):'Add people'}</span>${chev}</button></div>`;}
 SH.tagPeople=()=>{const t=S.draft.tags||[];const ppl=[...S.following].map(id=>USERS[id]).filter(Boolean);
-  return `<h2>Tag people</h2><p class="hint" style="margin:0 0 12px">Only people you follow. They get a notification.</p><div class="list" style="max-height:46vh;overflow:auto">${ppl.map(u=>`<button class="li" data-a="tagToggle" data-id="${u.id}" role="checkbox" aria-checked="${t.includes(u.id)}">${av(u,40)}<span class="t"><b>${esc(u.name)}</b><span>@${esc(u.username)}</span></span><span style="width:24px;height:24px;border-radius:12px;border:2px solid var(--line3);display:flex;align-items:center;justify-content:center;background:${t.includes(u.id)?'#C8F169':'transparent'};color:var(--ink)">${t.includes(u.id)?I('check',14):''}</span></button>`).join('')}</div><button class="btn lime block" style="margin-top:14px" data-a="tagDone">Done${t.length?' ('+t.length+')':''}</button>`;};
+  return `<h2>Tag people</h2><p class="hint" style="margin:0 0 12px">Only people you follow. They get a notification.</p><div class="list" style="max-height:46vh;overflow:auto">${ppl.map(u=>`<button class="li" data-a="tagToggle" data-id="${u.id}" role="checkbox" aria-checked="${t.includes(u.id)}">${av(u,40)}<span class="t"><b>${esc(u.name)}</b><span>@${esc(u.username)}</span></span><span style="width:24px;height:24px;border-radius:12px;border:2px solid var(--line3);display:flex;align-items:center;justify-content:center;background:${t.includes(u.id)?'#07B158':'transparent'};color:var(--ink)">${t.includes(u.id)?I('check',14):''}</span></button>`).join('')}</div><button class="btn lime block" style="margin-top:14px" data-a="tagDone">Done${t.length?' ('+t.length+')':''}</button>`;};
 A.tagPeople=()=>{sheet({type:'tagPeople'});};
 A.tagToggle=d=>{const t=S.draft.tags=S.draft.tags||[];const i=t.indexOf(d.id);if(i<0){if(t.length>=5)return toast('You can tag up to 5 people');t.push(d.id);}else t.splice(i,1);render();};
 A.tagDone=()=>{S.sheet=null;render();};
@@ -2452,4 +2455,4 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Escape'&&S.sheet){closeSheet();}
 });
 render();
-</script><script src="hiring.js"></script><script src="corper-photos.js"></script></body></html>
+</script><script src="hiring.js"></script><script src="works.js"></script><script src="parity.js"></script><script src="corper-photos.js"></script></body></html>

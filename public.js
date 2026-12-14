@@ -18,7 +18,7 @@
   const hdr=document.getElementById('site-header');
   if(hdr){
     hdr.className='site-hd';
-    hdr.innerHTML=`<div class="wrap"><a class="logo" href="landing.html" aria-label="Corpers Connect home"><b>C</b>Corpers Connect</a>
+    hdr.innerHTML=`<div class="wrap"><a class="logo" href="landing.html" aria-label="Corpers Connect home"><img src="icons/favicon.svg" alt="" width="34" height="34">Corpers Connect</a>
     <nav class="nav-links" aria-label="Main">${links.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</nav>
     <button class="theme-btn" id="theme-btn" aria-label="Change theme"></button>
     <a class="btn lime sm hd-cta" href="index.html">Open the app</a>
@@ -35,7 +35,7 @@
   if(ft){
     ft.className='site-ft';
     ft.innerHTML=`<div class="wrap"><div class="ft-grid">
-      <div><a class="logo" href="landing.html" style="padding:0"><b>C</b>Corpers Connect</a><p class="muted" style="margin:12px 0 0;font-size:14px;max-width:300px">A community and jobs platform for NYSC corps members. Connect, share and get hired.</p></div>
+      <div><a class="logo" href="landing.html" style="padding:0"><img src="icons/favicon.svg" alt="" width="34" height="34">Corpers Connect</a><p class="muted" style="margin:12px 0 0;font-size:14px;max-width:300px">A community and jobs platform for NYSC corps members. Connect, share and get hired.</p></div>
       <div><h4>Product</h4><a href="index.html">Open the app</a><a href="landing.html#how">How it works</a><a href="landing.html#business">For businesses</a><a href="landing.html#trust">Safety</a><a href="landing.html#install">Install on your phone</a></div>
       <div><h4>Help</h4><a href="info.html#help">Help centre</a><a href="info.html#contact">Contact support</a><a href="info.html#safety">Safety tips</a><a href="info.html#guidelines">Community guidelines</a></div>
       <div><h4>Company</h4><a href="info.html#about">About</a><a href="info.html#terms">Terms of Service</a><a href="info.html#privacy">Privacy Notice</a></div></div>

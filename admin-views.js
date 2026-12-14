@@ -262,7 +262,7 @@ A.resolveTicket=d=>{const t=TICKETS.find(x=>x.id===d.id);t.status='RESOLVED';aud
 function previewSeq(c){const base='SSLJSLLSJESLSJLSSELJSLSSLJSESLS'.split('');if(!c.cap_enabled)return base.slice(0,20);const out=[],held=[];const share=(arr,ts)=>arr.filter(t=>ts.includes(t)).length/Math.max(arr.length,1)*100;
   const ok=t=>{if(t==='S')return true;if(c.no_back_to_back&&out.length&&out[out.length-1]!=='S')return false;const test=[...out,t];if(out.length>=5&&share(test,['L','E','J'])>c.max_listings_events)return false;if(t==='J'&&out.length>=5&&share(test,['J'])>c.max_jobs)return false;return true;};
   for(const t of base){if(out.length>=20)break;if(ok(t))out.push(t);else held.push(t);for(let i=0;i<held.length;i++){if(out.length<20&&ok(held[i])){out.push(held.splice(i,1)[0]);i--;}}}return out.slice(0,20);}
-const SEQC={S:'#C8F169',L:'#FFD66B',J:'#8FB3FF',E:'#F7B2D9'};
+const SEQC={S:'#07B158',L:'#FFD66B',J:'#8FB3FF',E:'#F7B2D9'};
 V.analytics=()=>{
   const tab=cur('ana','ENG');
   let body='';
