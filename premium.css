@@ -402,3 +402,43 @@ button[data-a="follow"]::after,button[data-a="hideInstall"]::after,button[data-a
 .btn.dark[data-a="inviteDecline"]{background:transparent;box-shadow:none;color:var(--muted);height:32px;padding:0 8px;margin:-2px 4px 4px 0;font-weight:600}
 .btn.dark[data-a="inviteDecline"]:active{background:var(--raised)}
 @media (hover:hover){.btn.dark[data-a="inviteDecline"]:hover{background:var(--raised);color:var(--text)}}
+
+/* =====================================================================
+   Polish pass 3 (17 Dec 2026): same elements, every screen; forms.
+   ===================================================================== */
+
+/* ---------- Icon buttons everywhere are bare circles, not only in the header ---------- */
+#app .ib:not(.lime){background:transparent;border-radius:50%;box-shadow:none;transition:background .15s ease,transform .15s ease}
+#app .ib:not(.lime):active{background:var(--raised);transform:scale(.92)}
+#app .ib.lime{border-radius:50%}
+/* Over a photo the button stays a filled, frosted circle so it reads on any picture */
+#app .ib[style*="rgba(15,18,17,.75)"]{border-radius:50%;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);background:rgba(15,18,17,.5)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#app .ib[style*="rgba(15,18,17,.75)"]:active{background:rgba(15,18,17,.7)!important}
+#app .ib[style*="#07B158"]{border-radius:50%}
+@media (hover:hover){#app .ib:not(.lime):hover{background:var(--raised)}}
+
+/* ---------- Quiet pills on every screen, not only inside posts ---------- */
+#app .pill{background:transparent;color:var(--muted);font-weight:500;border-radius:var(--r-3)}
+#app .pill:active{background:var(--raised)}
+#app .pill.on-like{background:transparent;color:var(--like)}
+#app .pill.on-lime{background:transparent;color:var(--accent-text)}
+#app .pill.on-down{background:transparent;color:var(--orange-text)}
+@media (hover:hover){#app .pill:hover{background:var(--raised)}}
+
+/* ---------- Forms ---------- */
+.field>label,.flabel{transition:color .2s ease}
+.field:focus-within>label{color:var(--accent-text)}
+#app .inp,.sheet .inp{caret-color:var(--accent-text)}
+/* Browser autofill keeps the app's colours instead of a pale yellow block */
+.inp:-webkit-autofill,.inp:-webkit-autofill:focus{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 100px var(--surface) inset;transition:background-color 9999s ease-out 0s}
+textarea.inp{field-sizing:content;min-height:104px;max-height:260px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=time],input[type=date]{accent-color:#07B158}
+.inp.bad{animation:cc-shake .32s ease-in-out}
+@keyframes cc-shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.err{animation:cc-in-tab .2s ease-out}
+.cnt{align-self:flex-end;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);margin-top:-2px}
+.cnt.hot{color:var(--orange-text);font-weight:600}
+.btn[disabled]{filter:saturate(.6)}
+@media (prefers-reduced-motion:reduce){.inp.bad,.err{animation:none}}
