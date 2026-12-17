@@ -227,7 +227,7 @@ V.camps=()=>{
   const camp=cur('camp',CAMPS[0]),items=SCHEDULE[camp];
   return pageHd('Camp schedules','Daily schedule items shown on members’ Home in camp. Camp moderators can submit items. Staff publish.',abtn('CAMP_SCHEDULE_MANAGE',I('plus',14)+'Add item','lime','addSched'))+
    pendingSched()+`<div class="chips">${CAMPS.map(c=>`<button class="chip ${camp===c?'on':''}" data-a="tab" data-k="camp" data-v="${c}">${c.replace(' Orientation Camp','')}</button>`).join('')}</div>`+
-   table(['Time','Item','Where','Published',''],items.map((it,i)=>`<tr><td class="mono">${it[0]}</td><td><b>${esc(it[1])}</b></td><td>${esc(it[2])}</td><td>${sw(it[3],'schedPub',`data-c="${camp}" data-i="${i}"`,!can('CAMP_SCHEDULE_MANAGE'))}</td><td>${abtn('CAMP_SCHEDULE_MANAGE','Delete','danger','schedDel',`data-c="${camp}" data-i="${i}"`,'sm')}</td></tr>`),'No items for today. Add the first one.');
+   table(['Time','Item','Where','Published',''],items.map((it,i)=>`<tr><td class="mono">${it[0]}</td><td><b>${esc(it[1])}</b></td><td>${esc(it[2])}</td><td>${sw(it[3],'schedPub',`data-c="${camp}" data-i="${i}" aria-label="Published: ${esc(it[1])}"`,!can('CAMP_SCHEDULE_MANAGE'))}</td><td>${abtn('CAMP_SCHEDULE_MANAGE','Delete','danger','schedDel',`data-c="${camp}" data-i="${i}"`,'sm')}</td></tr>`),'No items for today. Add the first one.');
 };
 function pendingSched(){
   const list=PENDING_SCHED;

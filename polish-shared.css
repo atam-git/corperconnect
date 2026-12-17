@@ -1,0 +1,23 @@
+/* Shared polish for the admin console and the public pages (landing, help, error pages). The member app has its own in premium.css. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,summary,select,[role=button]{touch-action:manipulation}
+::selection{background:rgba(7,177,88,.32)}
+[data-theme="light"] ::selection{background:rgba(110,158,0,.28)}
+input,textarea{caret-color:var(--accent-text)}
+/* Browser autofill keeps the page's colours instead of a pale block */
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 100px var(--surface) inset;transition:background-color 9999s ease-out 0s}
+.inp,.in,input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{transition:border-color .2s ease,box-shadow .2s ease}
+.inp:focus,.in:focus,input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,input[type=search]:focus,select:focus,textarea:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px rgba(7,177,88,.15);outline:none}
+[data-theme="light"] .inp:focus,[data-theme="light"] .in:focus,[data-theme="light"] input:focus,[data-theme="light"] select:focus,[data-theme="light"] textarea:focus{box-shadow:0 0 0 3px rgba(110,158,0,.16)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:#07B158}
+.btn{transition:transform .15s ease,filter .2s ease,background .2s ease}
+.btn:active{transform:scale(.97)}
+.btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+.btn.lime:active{filter:brightness(.9)}
+.btn[disabled]:active{transform:none;filter:none}
+@media (hover:hover){.btn.lime:hover{filter:brightness(1.06)}.btn.dark:hover,.btn.outline:hover{background:var(--raised)}}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+table,.mono,.cnt,.bdg{font-variant-numeric:tabular-nums}
+@media (max-width:639px){input,select,textarea{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}

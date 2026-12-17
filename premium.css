@@ -442,3 +442,20 @@ input[type=time],input[type=date]{accent-color:#07B158}
 .cnt.hot{color:var(--orange-text);font-weight:600}
 .btn[disabled]{filter:saturate(.6)}
 @media (prefers-reduced-motion:reduce){.inp.bad,.err{animation:none}}
+
+/* ---------- Polish pass 4: sheets, small targets, compose ---------- */
+/* Sheets are already a surface: rows sit flat on it with a divider, icons without boxes */
+.sheet .list{box-shadow:none;background:transparent;border-radius:0}
+.sheet .li{padding-left:2px;padding-right:2px}
+.sheet .li .ico{box-shadow:none;background:transparent;width:28px;height:28px}
+.sheet .li .ico svg{width:22px;height:22px}
+/* Reply, like and delete links under comments, and small avatars: 44 px touch area, same look */
+button[data-a="likeReply"],button[data-a="likeComment"],button[data-a="delComment"],button[data-a="reply"]{position:relative}
+button[data-a="likeReply"]::after,button[data-a="likeComment"]::after,button[data-a="delComment"]::after,button[data-a="reply"]::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+#app[data-s="compose"] .pad.stack{padding-top:12px}
+
+/* Welcome on a short phone: nothing shrinks, the page scrolls instead (the artwork used to squash and overlap the title) */
+#app[data-s="welcome"] .w-page>*{flex-shrink:0}
+
+/* Very narrow phones (320 px): the like, share, save row wraps instead of overflowing */
+#app .row:has(>.pill){flex-wrap:wrap;row-gap:0}
