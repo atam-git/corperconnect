@@ -379,8 +379,7 @@ button,a,.chip,.li,.card,.pill,.ib,.nav button,.tabs button,.seg button,.opt{tou
 /* ---------- Pinned label and meta text: quieter ---------- */
 #app article .tag.orange,#app article .tag.line{font-size:11px}
 #app article>.row:first-child .tag.grey{font-size:10px}
-.dot{box-shadow:0 0 0 2px var(--bg)}
-.bdg{box-shadow:0 0 0 2px var(--bg);font-variant-numeric:tabular-nums}
+.bdg{font-variant-numeric:tabular-nums}
 
 /* ---------- Dividers between sheets rows and bottom bars use the new line ---------- */
 .bottombar{border-top-color:var(--line)}
