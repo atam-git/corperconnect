@@ -1,0 +1,95 @@
+/* Polish pass: pop on like/save/repost, screen slide, tap active tab to scroll up,
+   drag-to-dismiss sheets, picture fade-in, light haptics. Loaded last. Delete this file and its
+   <script> tag to remove the behaviour; premium.css still works on its own. */
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.documentElement.classList.add('js-img');
+
+  /* ---- Haptics (Android browsers; ignored elsewhere) ---- */
+  function buzz(ms){try{if(!reduce&&navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
+
+  /* ---- Pending pop and navigation direction, read by the render wrapper ---- */
+  var pop=null,dir=null;
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('[data-a]'); if(!t)return;
+    var a=t.getAttribute('data-a');
+    if(a==='like'||a==='save'||a==='repost'){pop={a:a,id:t.getAttribute('data-id')};buzz(10);}
+    else if(a==='follow'){buzz(10);}
+  },true);
+
+  /* ---- Wrap navigation helpers so the next render knows how to enter ---- */
+  function wrap(name,d){var f=window[name];if(typeof f!=='function')return;window[name]=function(){dir=d;return f.apply(this,arguments);};}
+  wrap('go','fwd');wrap('replace','tab');wrap('back','back');wrap('tabTo','tab');
+
+  /* ---- Picture fade-in: mark loaded pictures at once so re-renders never flash ---- */
+  var seen=new Set();
+  function marks(root){
+    root.querySelectorAll('.ph img,.mi img,.wt img').forEach(function(im){
+      if(im.classList.contains('ld'))return;
+      if(im.complete&&im.naturalWidth){im.classList.add('ld');return;}
+      if(seen.has(im.currentSrc||im.src)){im.classList.add('ld');return;}
+      im.addEventListener('load',function(){seen.add(im.currentSrc||im.src);im.classList.add('ld');},{once:true});
+      im.addEventListener('error',function(){im.classList.add('ld');},{once:true});
+    });
+  }
+
+  /* ---- Render wrapper ---- */
+  var base=window.render;
+  window.render=function(){
+    var d=dir;dir=null;
+    var r=base.apply(this,arguments);
+    var view=document.getElementById('view');
+    if(view){
+      marks(view);
+      if(d&&!reduce){
+        view.classList.remove('nv-fwd','nv-back','nv-tab');
+        void view.offsetWidth;
+        view.classList.add('nv-'+d);
+        clearTimeout(view._nv);view._nv=setTimeout(function(){view.classList.remove('nv-fwd','nv-back','nv-tab')},340);
+      }
+    }
+    marks(document.getElementById('sheet')||document);
+    if(pop){
+      var p=pop;pop=null;
+      var b=document.querySelector('[data-a="'+p.a+'"][data-id="'+(window.CSS&&CSS.escape?CSS.escape(p.id):p.id)+'"]');
+      if(b&&b.getAttribute('aria-pressed')==='true'&&!reduce){b.classList.add('pop');setTimeout(function(){b.classList.remove('pop')},520);}
+    }
+    return r;
+  };
+
+  /* ---- Drag a sheet down to close (phone) ---- */
+  var drag=null;
+  document.addEventListener('pointerdown',function(e){
+    if(innerWidth>=640||e.button>0)return;
+    var sh=e.target.closest&&e.target.closest('.sheet'); if(!sh)return;
+    var r=sh.getBoundingClientRect();
+    var onGrab=!!e.target.closest('.grab'),inTop=e.clientY-r.top<44&&sh.scrollTop<=0;
+    if(!onGrab&&!inTop)return;
+    drag={sh:sh,y0:e.clientY,t0:performance.now(),dy:0,id:e.pointerId};
+    sh.classList.add('drag');
+  },true);
+  document.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    drag.dy=Math.max(0,e.clientY-drag.y0);
+    drag.sh.style.transform='translateY('+drag.dy+'px)';
+    var w=drag.sh.parentNode;if(w)w.style.background='rgba(0,0,0,'+(.5*(1-Math.min(1,drag.dy/420)))+')';
+  },true);
+  function endDrag(e){
+    if(!drag||(e&&e.pointerId!==drag.id))return;
+    var s=drag,dt=Math.max(1,performance.now()-s.t0),v=s.dy/dt;drag=null;
+    s.sh.classList.remove('drag');
+    if(s.dy>110||(v>.6&&s.dy>30)){
+      s.sh.classList.add('snap');s.sh.style.transform='translateY(110%)';buzz(8);
+      setTimeout(function(){if(typeof closeSheet==='function')closeSheet();},200);
+    }else{
+      s.sh.classList.add('snap');s.sh.style.transform='';
+      var w=s.sh.parentNode;if(w)w.style.background='';
+      setTimeout(function(){s.sh.classList.remove('snap')},320);
+    }
+  }
+  document.addEventListener('pointerup',endDrag,true);
+  document.addEventListener('pointercancel',endDrag,true);
+
+  /* First paint of what is already on screen */
+  marks(document);
+})();

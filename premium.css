@@ -199,3 +199,109 @@
 #app .tcard{gap:10px;padding:12px;cursor:pointer}
 .thead{gap:12px;align-items:center;text-align:left;width:100%}
 @media (prefers-reduced-motion:reduce){.draw-outer,.draw-inner,.draw-s1,.draw-s2,.odot::after{animation:none}.refreshing .hm-draw{display:none}}
+
+/* =====================================================================
+   Polish pass (17 Dec 2026): tokens, quiet post actions, one voice, motion.
+   Behaviour (pop, screen slide, sheet drag, image fade) lives in polish.js.
+   ===================================================================== */
+
+/* ---------- Tokens: one spacing scale, three radii ---------- */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--r-1:12px;--r-2:20px;--r-3:999px;--like:#F4245E;--ease-out:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+[data-theme="light"]{--like:#D91E54}
+:root,[data-theme="dark"]{--line:#272D2A}
+
+/* ---------- Radii collapse onto the three steps ---------- */
+.card,.list{border-radius:var(--r-2)}
+.ib{border-radius:var(--r-1)}
+.inp,.sheet .inp,.seg{border-radius:var(--r-1)}
+.seg button{border-radius:10px}
+.btn.sm{border-radius:var(--r-1)}
+.ph{border-radius:var(--r-1)}
+.mrow .mi,.wt,.wadd{border-radius:var(--r-1)}
+.opt{border-radius:var(--r-2)}
+.sheet{border-radius:24px 24px 0 0}
+@media (min-width:640px){#app .sheet{border-radius:24px}}
+.mrow{gap:4px}
+
+/* ---------- Type: one voice in a post, steadier numbers, better wraps ---------- */
+.pill,.bdg,.tag,.cbox,.pt,.li .t span{font-variant-numeric:tabular-nums}
+#app article span.hd{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.015em;font-size:17px}
+h1,h2,.hd,.empty b,.sheet h2{text-wrap:balance}
+.pt,.hint,.empty,article p{text-wrap:pretty}
+.tag{font-weight:650;letter-spacing:.06em}
+.tag.lime,.tag.oranges{font-weight:700}
+
+/* ---------- Post card: bare icon actions, quiet Follow ---------- */
+#app article .pill{background:transparent;color:var(--muted);height:40px;min-width:40px;padding:0 10px;gap:5px;font-weight:500;border-radius:var(--r-3)}
+#app article .pill:active{background:var(--raised)}
+#app article .pill svg{transition:transform .2s var(--spring),color .2s ease}
+#app article .pill.on-like{background:transparent;color:var(--like)}
+#app article .pill.on-lime{background:transparent;color:var(--accent-text)}
+#app article .pill.on-like svg,#app article .pill.on-lime svg{filter:none}
+#app article>.row:last-child{margin-left:-10px;margin-right:-6px}
+#app article .btn.sm.dark[data-a="follow"]{background:transparent;box-shadow:none;height:32px;padding:0 6px;font-size:13px;font-weight:600;color:var(--accent-text);border-radius:var(--r-3)}
+#app article .btn.sm.dark[data-a="follow"]:active{background:var(--raised)}
+
+/* ---------- Colour roles: green = action and active, orange = alerts only ---------- */
+.pill.on-like{background:transparent;color:var(--like)}
+#app .li .t span.tag.oranges{color:var(--orange-text)}
+
+/* ---------- Buttons: lit edge and a pressed state with weight ---------- */
+.btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 6px 20px rgba(7,177,88,.16)}
+[data-theme="light"] .btn.lime{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(110,158,0,.2)}
+.btn.lime:active{filter:brightness(.9)}
+.btn.light:active,.btn.dark:active,.btn.outline:active{filter:brightness(.92)}
+.btn[disabled]:active{transform:none;filter:none}
+#app .card:active,#app .li:active,#app .opt:active{transition:transform .12s ease,background .15s ease}
+#app button.card:active{transform:scale(.985)}
+#app .li:active{background:var(--hover)}
+#app .li,#app .opt,#app button.card{transition:transform .15s ease,background .2s ease,border-color .2s ease}
+
+/* ---------- Tabs: underline eases in ---------- */
+.tabs button::after{transition:transform .25s var(--ease-out),opacity .2s}
+.tabs button[aria-selected="true"]::after{animation:cc-underline .28s var(--ease-out)}
+@keyframes cc-underline{from{transform:scaleX(.2);opacity:.2}to{transform:none;opacity:1}}
+
+/* ---------- Switch: spring thumb ---------- */
+.sw::after{transition:left .25s var(--spring),background .2s}
+.sw{transition:background .25s ease}
+
+/* ---------- Empty states ---------- */
+.empty::before{content:'';display:block;width:56px;height:56px;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(7,177,88,.3),rgba(7,177,88,.05) 70%);box-shadow:inset 0 0 0 1px rgba(7,177,88,.28)}
+[data-theme="light"] .empty::before{background:radial-gradient(circle at 32% 30%,rgba(110,158,0,.28),rgba(110,158,0,.05) 70%);box-shadow:inset 0 0 0 1px rgba(110,158,0,.3)}
+
+/* ---------- Motion: heart and save pop ---------- */
+@keyframes cc-pop{0%{transform:scale(1)}35%{transform:scale(1.38)}65%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes cc-burst{0%{transform:scale(.4);opacity:.5}100%{transform:scale(2.1);opacity:0}}
+.pill.pop svg{animation:cc-pop .46s var(--ease-out)}
+.pill.pop.on-like::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--like);animation:cc-burst .5s ease-out forwards;pointer-events:none}
+.pill{position:relative}
+
+/* ---------- Motion: screens slide in, never replay on small updates ---------- */
+@keyframes cc-in-fwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes cc-in-back{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes cc-in-tab{from{opacity:0}to{opacity:1}}
+#view.nv-fwd>:not(.nav):not(.fab){animation:cc-in-fwd .3s var(--ease-out) both}
+#view.nv-back>:not(.nav):not(.fab){animation:cc-in-back .26s var(--ease-out) both}
+#view.nv-tab>:not(.nav):not(.fab){animation:cc-in-tab .18s ease-out both}
+
+/* ---------- Motion: sheets settle with a spring and follow the finger ---------- */
+.sheet{animation:cc-sheet .42s var(--spring)}
+@keyframes cc-sheet{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
+.sheet-wrap{animation:fade .2s ease-out}
+@media (max-width:639px){.grab{position:relative;touch-action:none;cursor:grab}.grab::before{content:'';position:absolute;inset:-12px -80px}}
+.sheet.drag{transition:none;animation:none}
+.sheet.snap{transition:transform .3s var(--ease-out);animation:none}
+.toast{animation:cc-toast .32s var(--spring)}
+@keyframes cc-toast{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- Pictures fade in and wait on a soft sweep ---------- */
+html.js-img .ph img,html.js-img .mi img,html.js-img .wt img{opacity:0;transition:opacity .35s ease}
+html.js-img .ph img.ld,html.js-img .mi img.ld,html.js-img .wt img.ld{opacity:1}
+html.js-img .ph:has(>img:not(.ld))::after,html.js-img .wt:has(>img:not(.ld))::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:cc-sweep 1.3s ease-in-out infinite;pointer-events:none}
+@keyframes cc-sweep{to{transform:translateX(100%)}}
+
+@media (prefers-reduced-motion:reduce){
+  .pill.pop svg,.pill.pop.on-like::after,#view[class*="nv-"]>*,.sheet,.sheet-wrap,.toast,.tabs button::after,html.js-img .ph:has(>img:not(.ld))::after{animation:none!important}
+  html.js-img .ph img,html.js-img .mi img,html.js-img .wt img{transition:none}
+}

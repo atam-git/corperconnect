@@ -859,13 +859,13 @@ function postCard(p,full=false){
   }
   const u=user(p.author), mine=p.author==='me';
   const comm=p.community?COMM[p.community]:null;
-  const meta=[shortBatch(u.batch),comm?comm.name:null,p.loc?'📍 '+p.loc:null,p.time,p.edited?'edited':null].filter(Boolean).join(' · ');
+  const meta=[comm?comm.name:shortBatch(u.batch),p.loc?'📍 '+p.loc:null,p.time,p.edited?'edited':null].filter(Boolean).join(' · ');
   const tag={question:`<span class="tag orange">${I('help',13)}Question</span>`,discussion:`<span class="tag orange">${I('disc',13)}Discussion</span>`,poll:`<span class="tag orange">${I('poll',13)}Poll</span>`}[p.type]||'';
   const fol=!mine&&!S.following.has(p.author)?`<button class="btn sm dark" data-a="follow" data-id="${p.author}">Follow</button>`:'';
   const body=`${p.title?`<span class="hd" style="display:block;font-weight:700;font-size:18px;margin-top:10px;line-height:1.25">${esc(p.title)}</span>`:''}<span class="pt ${full?'':'clamp'}" style="display:${p.title?'block':'-webkit-box'};${p.title?'margin-top:4px':''};${full?'display:block':''}">${rich(p.text)}</span>`;
   return `<article class="card">
     ${pinTag(p)}<div class="row">
-      <button data-a="openUser" data-id="${p.author}" aria-label="${esc(u.name)}'s profile">${av(u,42)}</button>
+      <button data-a="openUser" data-id="${p.author}" aria-label="${esc(u.name)}'s profile">${av(u,40)}</button>
       <button data-a="openUser" data-id="${p.author}" style="flex:1;min-width:0;text-align:left">
         <span style="display:flex;align-items:center;gap:5px;font-weight:600;font-size:15px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</span>${vb(u)}${u.status==='Completed'?'<span class="tag blue" style="padding:2px 6px;font-size:10px">Alumni</span>':''}</span>
         <span style="display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(meta)}</span>
@@ -2455,4 +2455,4 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Escape'&&S.sheet){closeSheet();}
 });
 render();
-</script><script src="hiring.js"></script><script src="works.js"></script><script src="parity.js"></script><script src="corper-photos.js"></script></body></html>
+</script><script src="hiring.js"></script><script src="works.js"></script><script src="parity.js"></script><script src="corper-photos.js"></script><script src="polish.js"></script></body></html>
