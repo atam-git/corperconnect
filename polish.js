@@ -107,12 +107,24 @@
   document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('scroll'))edge(t);},true);
 
   /* ---- Forms: right keyboard, right autofill, counters, and focus on the first mistake ---- */
+  /* Every text control gets a sensible length limit, so nothing is unbounded. Fields that already set one keep it. */
+  var LIMITS=[[/^(name|bname|bperson|ename)$/,80],[/^username$/,24],[/^bio$/,160],[/^(text|etext)$/,2000],[/^(loc|area|city|lga|breg)$/,60],[/^avail$/,40],[/^fee\d+l$/,30],[/^(callup)$/,30],[/^(degree|school)$/,80],[/^skills$/,200],[/^(rules|crules|mwhy|mexp)$/,500],[/^mw$/,40]];
+  function limitFor(el){
+    var k=(el.getAttribute('data-k')||el.id||'').replace(/^f-/,'');
+    for(var i=0;i<LIMITS.length;i++)if(LIMITS[i][0].test(k))return LIMITS[i][1];
+    return el.tagName==='TEXTAREA'?1000:100;
+  }
   function enhance(root){
+    root.querySelectorAll('textarea,input[type=text],input:not([type])').forEach(function(el){
+      if(el.hasAttribute('maxlength')||el.type==='search'||el.type==='file')return;
+      if(/^(f-)?(q|jobQ|guideQ|exploreQ|commQ|cq|gq)$/i.test(el.id||''))return;
+      el.setAttribute('maxlength',limitFor(el));
+    });
     root.querySelectorAll('input,textarea').forEach(function(el){
       var t=(el.getAttribute('type')||'text').toLowerCase();
       if(t==='email'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','email');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','email');}
       else if(t==='password'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');}
-      else if(t==='tel'){if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','tel');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','tel-national');}
+      else if(t==='tel'){if(!el.hasAttribute('maxlength'))el.setAttribute('maxlength','16');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','tel');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','tel-national');}
       else if(t==='url'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','url');}
       else if(t==='number'){if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','decimal');}
       else if(t==='search'){el.setAttribute('enterkeyhint','search');}
@@ -138,6 +150,12 @@
     var bad=document.querySelectorAll('#view .inp.bad');
     var key=[].map.call(bad,function(b){return b.id}).join(',');
     if(key&&key!==lastBad){var el=bad[0];try{el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});el.focus({preventScroll:true});}catch(_){}}
+    else if(!key){
+      /* A mistake with no text box (a missing photo): bring its message into view */
+      var er=document.querySelector('#view .err');var ek=er?er.textContent:'';
+      if(ek&&ek!==lastBad){try{er.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});}catch(_){}}
+      key=ek;
+    }
     lastBad=key;
   }
 
