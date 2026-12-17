@@ -1127,8 +1127,8 @@ SC.home=()=>{
   ${chips(['For You','My Batch','My State','Following'],S.homeFilter,'homeFilter')}
   ${S.homeFilter==='For You'&&me.status==='In camp'?campToday():''}
   ${S.homeFilter==='For You'&&!S.settings.offline?`<div style="padding:0 12px 12px">${guideFeature()}</div>`:''}
-  <div class="pad stack">${S.settings.offline?offlineHtml():items.length?items.map(feedItem).join(''):emp}</div>
-  ${items.length&&!S.settings.offline?'<div class="empty" style="padding:24px">You’re all caught up.</div>':''}
+  <div class="pad stack">${S.settings.offline?offlineHtml():items.length?items.slice(0,S.homeCount||12).map(feedItem).join(''):emp}</div>
+  ${items.length&&!S.settings.offline?((S.homeCount||12)<items.length?'<div data-more="home" style="height:72px" aria-hidden="true"></div>':'<div class="empty" style="padding:24px">You’re all caught up.</div>'):''}
   </div>${fab()}${nav('home')}`;
 };
 

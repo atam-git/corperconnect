@@ -48,7 +48,7 @@
         clearTimeout(view._nv);view._nv=setTimeout(function(){view.classList.remove('nv-fwd','nv-back','nv-tab')},340);
       }
     }
-    edge(view&&view.querySelector('.scroll'));
+    edge(view&&view.querySelector('.scroll'));more();
     marks(document.getElementById('sheet')||document);
     if(pop){
       var p=pop;pop=null;
@@ -90,6 +90,15 @@
   }
   document.addEventListener('pointerup',endDrag,true);
   document.addEventListener('pointercancel',endDrag,true);
+
+  /* ---- Home feed draws 12 posts, then 12 more as the end nears (one render stays fast) ---- */
+  var io=null;
+  function more(){
+    if(io){io.disconnect();io=null;}
+    var m=document.querySelector('[data-more="home"]');if(!m||!('IntersectionObserver' in window))return;
+    io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();io=null;S.homeCount=(S.homeCount||12)+12;render();}},{root:document.querySelector('#view .scroll'),rootMargin:'0px 0px 900px 0px'});
+    io.observe(m);
+  }
 
   /* ---- Header hairline appears once the page scrolls ---- */
   function edge(sc){var v=document.getElementById('view');if(v&&sc)v.classList.toggle('scrolled',sc.scrollTop>4);}

@@ -398,3 +398,8 @@ button,a,.chip,.li,.card,.pill,.ib,.nav button,.tabs button,.seg button,.opt{tou
 /* ---------- Small controls keep their look but get a 44px touch area ---------- */
 button[data-a="follow"],button[data-a="hideInstall"],button[data-a="clearRecent"],button[data-a="exTab"],button[data-a="openUser"],button[data-a="openPost"]{position:relative}
 button[data-a="follow"]::after,button[data-a="hideInstall"]::after,button[data-a="clearRecent"]::after,button[data-a="exTab"]::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+
+/* ---------- Invite: "Not interested" is a quiet text action tucked under its card ---------- */
+.btn.dark[data-a="inviteDecline"]{background:transparent;box-shadow:none;color:var(--muted);height:32px;padding:0 8px;margin:-2px 4px 4px 0;font-weight:600}
+.btn.dark[data-a="inviteDecline"]:active{background:var(--raised)}
+@media (hover:hover){.btn.dark[data-a="inviteDecline"]:hover{background:var(--raised);color:var(--text)}}
