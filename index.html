@@ -750,8 +750,7 @@ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><pat
 function I(n,sz=20,extra=''){return `<svg class="i" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${P[n]||''}</svg>`;}
 
 function av(u,sz=42){
-  const r=Math.round(sz/3);
-  const base=`width:${sz}px;height:${sz}px;border-radius:${r}px`;
+  const base=`width:${sz}px;height:${sz}px;border-radius:50%`;
   if(u.photo) return `<span class="av" style="${base}"><img src="${u.photo}" alt=""></span>`;
   return `<span class="av" style="${base};background:${u.color};font-size:${Math.round(sz*.36)}px">${esc(u.initials)}</span>`;
 }

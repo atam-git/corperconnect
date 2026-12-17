@@ -48,6 +48,7 @@
         clearTimeout(view._nv);view._nv=setTimeout(function(){view.classList.remove('nv-fwd','nv-back','nv-tab')},340);
       }
     }
+    edge(view&&view.querySelector('.scroll'));
     marks(document.getElementById('sheet')||document);
     if(pop){
       var p=pop;pop=null;
@@ -89,6 +90,10 @@
   }
   document.addEventListener('pointerup',endDrag,true);
   document.addEventListener('pointercancel',endDrag,true);
+
+  /* ---- Header hairline appears once the page scrolls ---- */
+  function edge(sc){var v=document.getElementById('view');if(v&&sc)v.classList.toggle('scrolled',sc.scrollTop>4);}
+  document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('scroll'))edge(t);},true);
 
   /* First paint of what is already on screen */
   marks(document);

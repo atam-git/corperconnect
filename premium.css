@@ -305,3 +305,96 @@ html.js-img .ph:has(>img:not(.ld))::after,html.js-img .wt:has(>img:not(.ld))::af
   .pill.pop svg,.pill.pop.on-like::after,#view[class*="nv-"]>*,.sheet,.sheet-wrap,.toast,.tabs button::after,html.js-img .ph:has(>img:not(.ld))::after{animation:none!important}
   html.js-img .ph img,html.js-img .mi img,html.js-img .wt img{transition:none}
 }
+
+/* =====================================================================
+   Polish pass 2 (17 Dec 2026): headers, touch feel, finer details.
+   ===================================================================== */
+
+/* ---------- Headers: bare chevron, no box. Hairline appears only after the page scrolls ---------- */
+.topbar{padding-top:max(8px,env(safe-area-inset-top));padding-left:6px;padding-right:8px;min-height:56px;gap:2px;border-bottom:1px solid transparent;transition:border-color .2s ease}
+#view.scrolled>.topbar,#app[data-s="profile"] .scroll>.topbar,#app[data-s="user"] .scroll>.topbar{border-bottom-color:var(--line)}
+#app .topbar .ib:not(.lime),#app[data-s="home"] header .ib{background:transparent;box-shadow:none;border-radius:50%;width:44px;height:44px;color:var(--text);transition:background .15s ease,transform .15s ease}
+#app .topbar .ib:not(.lime):active,#app[data-s="home"] header .ib:active{background:var(--raised);transform:scale(.92)}
+#app .topbar .ib:not(.lime) svg{width:24px;height:24px;stroke-width:2.1}
+#app .topbar>.ib:first-child:not(.lime){margin-right:0}
+#app .topbar h1{font-family:Inter,system-ui,sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em;padding-left:6px}
+#app .topbar>.ib.lime{border-radius:50%;width:40px;height:40px;margin-right:4px}
+#app .topbar>.ib.lime svg{width:20px;height:20px}
+#app .topbar .tag.line{margin-right:8px}
+
+/* ---------- Touch feel ---------- */
+html{-webkit-tap-highlight-color:transparent;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+button,a,.chip,.li,.card,.pill,.ib,.nav button,.tabs button,.seg button,.opt{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pt,.hint,.inp,textarea,p,article .pt,.sheet p{-webkit-user-select:text;user-select:text}
+.scroll,.sheet{overscroll-behavior:contain}
+::selection{background:rgba(7,177,88,.32)}
+[data-theme="light"] ::selection{background:rgba(110,158,0,.28)}
+/* Inputs at 16px so iPhones never zoom the page on focus */
+@media (max-width:639px){.inp,.sheet .inp,textarea.inp,select.inp,input,textarea{font-size:16px}}
+.inp{caret-color:var(--accent-text)}
+
+/* ---------- Hover for mouse users (desktop) ---------- */
+@media (hover:hover){
+  #app .li:hover,#app .tcard:hover{background:var(--hover)}
+  #app article .pill:hover{background:var(--raised)}
+  #app article .pill.on-like:hover{background:color-mix(in srgb,var(--like) 12%,transparent)}
+  #app .topbar .ib:not(.lime):hover,#app[data-s="home"] header .ib:hover{background:var(--raised)}
+  #app .chip:not(.on):hover{background:var(--raised)}
+  .btn.lime:hover{filter:brightness(1.06)}
+  .btn.dark:hover,.btn.outline:hover{background:var(--raised)}
+  .tabs button:hover{color:var(--text)}
+  #app .nav button:not(.on):not(.create):hover{background:var(--hover);color:var(--text)}
+  #app article.card{transition:background .2s ease}
+  #app .pad.stack>article.card:hover{background:color-mix(in srgb,var(--surface) 40%,transparent)}
+}
+
+/* ---------- Photos get a hairline edge so they sit on dark pages ---------- */
+.mrow .mi::after,.wt::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);pointer-events:none}
+[data-theme="light"] .mrow .mi::after,[data-theme="light"] .wt::after{box-shadow:inset 0 0 0 1px rgba(20,32,26,.08)}
+
+/* ---------- Chip rows fade at the edge instead of cutting off ---------- */
+.chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.chips:hover,.chips:focus-within{-webkit-mask-image:none;mask-image:none}
+
+/* ---------- Floating button: tinted shadow, springy press ---------- */
+#app .fab{box-shadow:0 10px 26px rgba(7,177,88,.32),0 2px 6px var(--shadow),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .18s var(--spring),filter .2s}
+#app .fab:active{transform:scale(.92);filter:brightness(.92)}
+
+/* ---------- Bottom nav: active icon is bolder, not a heavy white pill ---------- */
+@media (max-width:639px){
+  .nav button.on{background:rgba(7,177,88,.16);color:var(--accent-text)}
+  .nav button svg{transition:transform .2s var(--spring)}
+  .nav button.on svg{transform:scale(1.08);stroke-width:2.3}
+}
+
+/* ---------- Lists, sections, rows ---------- */
+.sec{padding-top:16px;padding-bottom:2px}
+.li .t b{letter-spacing:-.005em}
+.li:last-child{border-bottom:0}
+#app .list>.li{border-bottom:1px solid var(--line)}
+#app .list>.li:last-child{border-bottom:0}
+.li .ico svg{opacity:.9}
+.avatar-ring,.av{outline:0}
+
+/* ---------- Pinned label and meta text: quieter ---------- */
+#app article .tag.orange,#app article .tag.line{font-size:11px}
+#app article>.row:first-child .tag.grey{font-size:10px}
+.dot{box-shadow:0 0 0 2px var(--bg)}
+.bdg{box-shadow:0 0 0 2px var(--bg);font-variant-numeric:tabular-nums}
+
+/* ---------- Dividers between sheets rows and bottom bars use the new line ---------- */
+.bottombar{border-top-color:var(--line)}
+.steps span{transition:background .3s ease}
+.otp{caret-color:var(--accent-text)}
+
+/* ---------- People are circles, communities keep the rounded square ---------- */
+.av[style*="border-radius:50%"]{box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+
+/* ---------- Profile header: flat on the page, no box, no corner blob ---------- */
+#app .card[style*="padding:18px;position:relative;overflow:hidden"]{background:transparent;box-shadow:none;border-radius:0;padding:8px 4px 6px!important}
+#app [aria-hidden="true"][style*="right:-50px"][style*="top:-50px"]{display:none}
+#app .card[style*="padding:18px;position:relative;overflow:hidden"] .hd{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+
+/* ---------- Small controls keep their look but get a 44px touch area ---------- */
+button[data-a="follow"],button[data-a="hideInstall"],button[data-a="clearRecent"],button[data-a="exTab"],button[data-a="openUser"],button[data-a="openPost"]{position:relative}
+button[data-a="follow"]::after,button[data-a="hideInstall"]::after,button[data-a="clearRecent"]::after,button[data-a="exTab"]::after{content:'';position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
