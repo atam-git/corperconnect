@@ -122,10 +122,10 @@
     });
     root.querySelectorAll('input,textarea').forEach(function(el){
       var t=(el.getAttribute('type')||'text').toLowerCase();
-      if(t==='email'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','email');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','email');}
+      if(t==='email'){if(!el.hasAttribute('maxlength'))el.setAttribute('maxlength','254');el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','email');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','email');}
       else if(t==='password'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');}
       else if(t==='tel'){if(!el.hasAttribute('maxlength'))el.setAttribute('maxlength','16');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','tel');if(!el.hasAttribute('autocomplete'))el.setAttribute('autocomplete','tel-national');}
-      else if(t==='url'){el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','url');}
+      else if(t==='url'){if(!el.hasAttribute('maxlength'))el.setAttribute('maxlength','200');el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','url');}
       else if(t==='number'){if(!el.hasAttribute('inputmode'))el.setAttribute('inputmode','decimal');}
       else if(t==='search'){el.setAttribute('enterkeyhint','search');}
       if(el.hasAttribute('data-enter')&&t!=='search')el.setAttribute('enterkeyhint','send');
